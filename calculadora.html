@@ -1,79 +1,68 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculadora de domos GoodKarma 3V | Ademas Domos</title><meta name="description" content="Calculadora gratuita de domos geodésicos de madera con el sistema GoodKarma, sin conectores: lista de corte con largos, ángulos de ingletadora, cantidades y metros de madera para tu diámetro."><link rel="canonical" href="https://ademas.es/calculadora.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:title" content="Calculadora de domos GoodKarma 3V | Ademas Domos"><meta property="og:description" content="Lista de corte para tu domo de madera: largos, ángulos de ingletadora y metros de listón."><meta property="og:url" content="https://ademas.es/calculadora.html"><meta property="og:image" content="https://ademas.es/img/kit-domo-geodesico-madera-montaje.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/estilos.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de domos GoodKarma 3V","url":"https://ademas.es/calculadora.html","applicationCategory":"DesignApplication","operatingSystem":"Cualquiera","inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"provider":{"@type":"LocalBusiness","name":"Ademas Domos","url":"https://ademas.es/"}}</script>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Calculadora de domos GoodKarma 3V y 4V | Ademas Domos</title><meta name="description" content="Calculadora gratuita de domos geodésicos de madera con el sistema GoodKarma, sin conectores: lista de corte con largos, ángulos de ingletadora y cantidades para domos 3V y 4V de 5 a 8 m, con tu medida de madera."><link rel="canonical" href="https://ademas.es/calculadora.html"><meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:title" content="Calculadora de domos GoodKarma 3V y 4V | Ademas Domos"><meta property="og:description" content="Lista de corte para tu domo de madera: largos y ángulos de ingletadora según tu diámetro y tu madera."><meta property="og:url" content="https://ademas.es/calculadora.html"><meta property="og:image" content="https://ademas.es/img/kit-domo-geodesico-madera-montaje.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="img/favicon.svg"><link rel="stylesheet" href="css/estilos.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Calculadora de domos GoodKarma 3V y 4V","url":"https://ademas.es/calculadora.html","applicationCategory":"DesignApplication","operatingSystem":"Cualquiera","inLanguage":"es","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"provider":{"@type":"LocalBusiness","name":"Ademas Domos","url":"https://ademas.es/"}}</script>
 <style>
 .calc-form{display:grid;gap:1rem;grid-template-columns:1fr 1fr;background:#fff;border:1px solid var(--piedra);border-radius:10px;padding:1.25rem;margin:1.5rem 0;max-width:none}
 .calc-form .ancho{grid-column:1/-1}
+.calc-form label{display:flex;flex-direction:column;gap:.3rem;font-weight:650}
+.calc-form [hidden]{display:none}
 .rapidos{display:flex;flex-wrap:wrap;gap:.5rem}
 .rapidos button{font:650 .95rem Source,sans-serif;padding:.45rem .9rem;border:1px solid var(--bosque);border-radius:99px;background:var(--blanco);color:var(--bosque);cursor:pointer}
 .rapidos button[aria-pressed=true]{background:var(--bosque);color:var(--blanco)}
-.cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin:1.5rem 0}
-.cifras div{display:block;background:var(--arena);border-radius:10px;padding:.8rem 1rem}.cifras [hidden]{display:none}
-.cifras dt{font-size:.85rem}.cifras dd{font:700 1.5rem/1.2 Bricolage,sans-serif;text-align:left}
-.tabla{overflow-x:auto;margin:1rem 0}
-.tabla table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
-.tabla th,.tabla td{border:1px solid var(--piedra);padding:.55rem .6rem;text-align:center}
-.tabla thead th{background:var(--bosque);color:var(--blanco);font-weight:650}
-.tabla td:first-child{text-align:left;font-weight:700}
-.tabla .largo{font:700 1.15rem Bricolage,sans-serif}
-.tabla tbody tr:nth-child(even){background:#fff}
-.notas{font-size:.92rem;padding-left:1.2rem}
+#estado-calc{font-weight:650;color:#9b2c1f;min-height:1.2em;margin:0}
+.hoja{background:#fff;border:2px solid var(--bosque);border-radius:10px;padding:1.5rem 1.25rem 1.25rem;margin:1.5rem 0;max-width:560px}
+.hoja h2{text-align:center;margin:0}
+.hoja .sub{text-align:center;font-size:.95rem;margin:.2rem 0 1.2rem}
+.hoja table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.hoja th{font-size:.82rem;font-weight:400;text-align:left;vertical-align:bottom;padding-bottom:.5rem}
+.hoja th.c{text-align:center}
+.hoja td{padding:.3rem 0;vertical-align:middle}
+.hoja td.tipo{font-weight:700;white-space:nowrap;width:4.2rem}
+.hoja td.ang{font-size:.78rem;line-height:1.3;white-space:nowrap;width:4.4rem}
+.hoja td.ang.der{padding-left:.6rem}
+.hoja .barra{position:relative;height:28px}
+.hoja .barra svg{position:absolute;inset:0;width:100%;height:100%}
+.hoja .barra span{position:relative;display:block;text-align:center;line-height:24px;font-size:.92rem}
+.hoja .nota{font-size:.82rem;line-height:1.45;margin-top:1rem}
+.hoja .marca{text-align:center;font-weight:700;font-size:.85rem;margin-top:.6rem}
 .aviso{border-left:3px solid var(--ambar);padding:.25rem 1rem;margin:1.5rem 0}
-#estado-calc{font-weight:650;color:#9b2c1f;min-height:1.2em}
-.solo-imprimir{display:none}
-@media(max-width:599px){.calc-form{grid-template-columns:1fr}.tabla th,.tabla td{padding:.45rem .3rem;font-size:.9rem}}
+@media(max-width:599px){.calc-form{grid-template-columns:1fr}.hoja{padding:1rem .7rem}.hoja td.ang{font-size:.72rem;width:3.9rem}}
 @media print{
  @page{margin:12mm}
- body{background:#fff;color:#000;font-size:11pt}
+ body{background:#fff;color:#000}
  .no-imprimir,.volver,.wa{display:none!important}
- .solo-imprimir{display:block}
  .texto{max-width:none;padding:0}
- h1{font-size:18pt}
- .cifras div{background:#fff;border:1px solid #000}
- .tabla thead th{background:#fff;color:#000;border-bottom:2px solid #000}
- .tabla th,.tabla td{border-color:#000}
- .tabla tbody tr:nth-child(even){background:#fff}
- .aviso{border-left-color:#000}
+ .hoja{border-color:#000;margin:0 auto}
+ .hoja .barra svg polygon{stroke:#000}
 }
 </style>
 </head><body><main class="texto">
-<p class="volver"><a href="index.html">Volver al inicio</a></p>
-<h1>Calculadora de domos GoodKarma</h1>
-<p>Lista de corte para un domo geodésico 3V con el sistema GoodKarma: triángulos independientes, sin conectores. Escribe el diámetro y obtienes el largo de cada pieza, los ángulos de la ingletadora, las cantidades y la madera que necesitas.</p>
-<p class="solo-imprimir"><strong>Ademas Domos</strong> · ademas.es · +34 689 873 735</p>
+<p class="volver no-imprimir"><a href="index.html">Volver al inicio</a></p>
+<h1 class="no-imprimir">Calculadora de domos GoodKarma</h1>
+<p class="no-imprimir">Lista de corte para un domo geodésico con el sistema GoodKarma: triángulos independientes, sin conectores. Elige el modelo, el diámetro y tu madera, y obtienes el largo de cada listón, los ángulos de la ingletadora y las cantidades.</p>
 
 <form class="calc-form no-imprimir" id="calc" novalidate>
+<label>Modelo<select id="modelo"><option value="3V">3V · domos de 5 y 6 m</option><option value="4V">4V · domos de 7 y 8 m</option></select></label>
+<label>Diámetro del domo (m)<input id="diametro" type="number" inputmode="decimal" value="6" step="0.1"></label>
 <div class="ancho"><span style="font-weight:650">Tamaños habituales</span>
-<div class="rapidos" role="group" aria-label="Tamaños habituales"><button type="button" data-d="5">5 m</button><button type="button" data-d="6">6 m</button><button type="button" data-d="7">7 m</button><button type="button" data-d="8">8 m</button></div></div>
-<label>Diámetro del domo (m)<input id="diametro" type="number" inputmode="decimal" value="6" min="3" max="10" step="0.1"></label>
-<label>Largo del listón que compras<select id="liston"><option value="3000">3,00 m</option><option value="4000">4,00 m</option><option value="4500" selected>4,50 m</option><option value="5000">5,00 m</option><option value="6000">6,00 m</option></select></label>
-<label>Precio del listón por metro (€, opcional)<input id="precio" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Por ejemplo: 1,60"></label>
-<label>Margen de desperdicio<select id="merma"><option value="0">Sin margen</option><option value="0.05">5 %</option><option value="0.1" selected>10 %</option><option value="0.15">15 %</option></select></label>
+<div class="rapidos" role="group" aria-label="Tamaños habituales" id="rapidos"></div></div>
+<label class="ancho">Madera (ancho × grosor)<select id="madera"><option value="68x32" selected>68 × 32 mm</option><option value="70x45">70 × 45 mm</option><option value="95x45">95 × 45 mm</option><option value="120x40">120 × 40 mm</option><option value="otra">Otra medida…</option></select></label>
+<label id="caja-w" hidden>Ancho (mm)<input id="ancho" type="number" inputmode="numeric" value="68" min="20" step="1"></label>
+<label id="caja-t" hidden>Grosor (mm)<input id="grosor" type="number" inputmode="numeric" value="32" min="15" step="1"></label>
 <p class="ancho" id="estado-calc" role="status"></p>
 </form>
 
-<h2 id="titulo-resultado">Domo de 6 m</h2>
-<p id="subtitulo">Frecuencia 3V Kruschke, base alineada · Listón de pino de 68 × 32 mm</p>
-<dl class="cifras">
-<div><dt>Altura aprox.</dt><dd id="r-altura">–</dd></div>
-<div><dt>Triángulos</dt><dd>105</dd></div>
-<div><dt>Piezas</dt><dd>315</dd></div>
-<div><dt>Metros de listón</dt><dd id="r-metros">–</dd></div>
-<div><dt>Listones</dt><dd id="r-listones">–</dd></div>
-<div id="caja-coste" hidden><dt>Madera aprox.</dt><dd id="r-coste">–</dd></div>
-</dl>
-
-<div class="tabla"><table>
-<thead><tr><th scope="col">Pieza</th><th scope="col">Uds.</th><th scope="col">Largo (mm)</th><th scope="col">Lado izq.</th><th scope="col">Lado der.</th></tr></thead>
+<div class="hoja">
+<h2 id="titulo"></h2>
+<p class="sub">base alineada<br><span id="madera-txt"></span></p>
+<table>
+<thead><tr><th>Listón / uds.</th><th>ángulos<br>izquierda</th><th class="c">largo de listón</th><th>ángulos<br>derecha</th></tr></thead>
 <tbody id="tbody"></tbody>
-</table></div>
+</table>
+<div class="nota">*ángulos iguales en ambos lados<br>B = brazo de ingletadora<br>P = plato de ingletadora</div>
+<div class="marca">Ademas Domos · ademas.es</div>
+</div>
 
-<ul class="notas">
-<li><strong>B</strong> = inclinación del brazo de la ingletadora. <strong>P</strong> = giro del plato.</li>
-<li>Las piezas marcadas con <strong>*</strong> llevan el mismo corte en los dos lados.</li>
-<li id="nota-listones">Listones calculados con 4 mm por corte de sierra.</li>
-</ul>
-
-<p class="aviso"><strong>Antes de cortar todo:</strong> corta y monta primero un triángulo de cada tipo y comprueba que encaja. Los valores son orientativos; para tamaños fuera de 5 a 8 m, compruébalos con más cuidado.</p>
+<p class="aviso no-imprimir"><strong>Antes de cortar todo:</strong> corta y monta primero un triángulo de cada tipo y comprueba que encaja. El ancho del listón no cambia los largos; el grosor sí.</p>
 
 <div class="acciones no-imprimir"><button class="btn" type="button" onclick="window.print()">Imprimir o guardar en PDF</button><a class="btn claro" href="kits.html">Prefiero el kit ya cortado</a></div>
 
@@ -82,74 +71,85 @@
 </main>
 <script>
 (function () {
-  // Lista de corte verificada para radio 3,00 m (domo 6 m) y 3,50 m (domo 7 m), listón 68 × 32 mm.
-  // Entre esos puntos el largo crece en línea recta con el radio; los ángulos no cambian.
-  var piezas = [
-    { t: 'A', n: 40, a: 1285, b: 1506, s: true,  i: ['11', '30,6'],  d: ['11', '30,6'] },
-    { t: 'B', n: 40, a: 1228, b: 1439, s: false, i: ['11', '25,8'],  d: ['10,5', '30,6'] },
-    { t: 'C', n: 40, a: 1227, b: 1437, s: false, i: ['10,5', '30,6'], d: ['11', '25,8'] },
-    { t: 'D', n: 35, a: 1228, b: 1439, s: false, i: ['11', '26'],    d: ['10', '35,4'] },
-    { t: 'E', n: 35, a: 1225, b: 1436, s: false, i: ['10', '35,4'],  d: ['11', '26'] },
-    { t: 'F', n: 35, a: 1111, b: 1302, s: true,  i: ['9,9', '26'],   d: ['9,9', '26'] },
-    { t: 'G', n: 30, a: 1107, b: 1298, s: true,  i: ['9,1', '35'],   d: ['9,1', '35'] },
-    { t: 'H', n: 30, a: 955,  b: 1120, s: false, i: ['9', '18,2'],   d: ['7,8', '34,8'] },
-    { t: 'I', n: 30, a: 949,  b: 1114, s: false, i: ['7,8', '34,8'], d: ['9', '18,2'] }
-  ];
-  var CORTE = 4; // mm de hoja de sierra
+  // 3V: Kruschke, 7/12 de esfera. 4V: cuerdas iguales, 1/2 esfera. Unión GoodKarma, giro horario.
+  // Largo (mm) = a·radio(m) + b·grosor(mm) + c, calibrado con Acidome (error menor de 1 mm).
+  // [listón, uds, a, b, c, B izq, P izq, B der, P der]
+  var M = {
+    '3V': { min: 5, max: 6.5, def: 6, rapidos: [5, 6], d: [
+      ['A',40,440.995,-1.1868, 0.22, 11, 30.6, 11, 30.6],
+      ['B',40,421.466,-1.1118,-0.54, 11, 25.8, 10.5,30.6],
+      ['C',40,421.337,-1.1772, 0.55, 10.5,30.6, 11, 25.8],
+      ['D',35,421.395,-1.1274, 0.38, 11, 26,   10, 35.4],
+      ['E',35,421.289,-1.2508, 1.10, 10, 35.4, 11, 26],
+      ['F',35,381.982,-1.1526, 1.96, 9.9,26,   9.9,26],
+      ['G',30,382.556,-1.2462,-0.52, 9.1,35,   9.1,35],
+      ['H',30,330.030,-1.0790,-0.59, 9,  18.2, 7.8,34.8],
+      ['I',30,329.397,-1.2326, 1.17, 7.8,34.8, 9,  18.2]
+    ]},
+    '4V': { min: 6.5, max: 8, def: 7, rapidos: [7, 8], d: [
+      ['A',30,324.96,-1.1704, 0.39, 8.2,29.4, 8.2,29.4],
+      ['B',30,324.88,-1.1557,-0.42, 8.1,30.8, 8.1,30.8],
+      ['C',30,312.92,-1.1259,-0.36, 8,  26.8, 7.8,30.8],
+      ['D',30,312.72,-1.1540,-0.17, 7.6,32,   7.8,30.8],
+      ['E',30,312.72,-1.1540,-0.17, 8,  26.8, 7.8,30.8],
+      ['F',30,312.76,-1.1929, 0.57, 7.6,32,   7.8,30.8],
+      ['G',30,298.56,-1.1250, 0.43, 7.7,25.8, 7.3,32],
+      ['H',30,298.72,-1.1721,-1.06, 7.7,25.8, 7.3,32],
+      ['I',30,295.28,-1.1341,-0.86, 7.4,29.6, 7.4,29.6],
+      ['J',30,294.52,-1.1051,-0.56, 7.6,25.8, 7.3,30.8],
+      ['K',30,295.16,-1.2301, 0.11, 6.9,35.4, 6.9,35.4],
+      ['L',30,294.48,-1.1505, 0.08, 7.4,29.6, 7.4,29.4],
+      ['M',30,294.76,-1.1431,-1.37, 7.4,29.6, 7.4,29.4],
+      ['N',30,294.48,-1.1540,-0.39, 7.6,25.8, 7.3,30.8],
+      ['O',30,253.00,-1.0498, 0.43, 6.9,18.2, 5.9,35.4],
+      ['P',30,253.04,-1.2518, 1.39, 6.9,18.2, 5.9,35.4]
+    ]}
+  };
   var $ = function (id) { return document.getElementById(id); };
   var num = function (v) { return parseFloat(String(v).replace(',', '.')); };
-  var fmt = function (v, dec) { return v.toLocaleString('es-ES', { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
+  var es = function (v) { return String(v).replace('.', ','); };
+  var ang = function (b, p) { return 'B: ' + es(b) + '<br>P: ' + es(p); };
+  var barra = function (L) {
+    return '<div class="barra"><svg viewBox="0 0 220 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,2 218,2 208,26 12,26" fill="none" stroke="#777" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>' + L + '</span></div>';
+  };
 
-  function largo(p, R) { return Math.round(p.a + (R - 3.0) * (p.b - p.a) / 0.5); }
-
-  // Reparto de piezas en listones: primero las más largas, cada una en el primer listón donde quepa.
-  function listones(lista, stock) {
-    var restos = [];
-    lista.slice().sort(function (x, y) { return y - x; }).forEach(function (l) {
-      var k = restos.findIndex(function (r) { return r >= l; });
-      if (k === -1) restos.push(stock - l - CORTE); else restos[k] -= l + CORTE;
+  function botones() {
+    var m = M[$('modelo').value];
+    $('rapidos').innerHTML = m.rapidos.map(function (d) { return '<button type="button" data-d="' + d + '">' + d + ' m</button>'; }).join('');
+    $('rapidos').querySelectorAll('button').forEach(function (b) {
+      b.addEventListener('click', function () { $('diametro').value = b.dataset.d; calcular(); });
     });
-    return restos.length;
   }
 
   function calcular() {
-    var D = num($('diametro').value), estado = $('estado-calc');
-    document.querySelectorAll('.rapidos button').forEach(function (b) { b.setAttribute('aria-pressed', String(num(b.dataset.d) === D)); });
-    if (!D || D < 3 || D > 10) { estado.textContent = 'Escribe un diámetro entre 3 y 10 metros.'; return; }
-    estado.textContent = (D < 5 || D > 8) ? 'Fuera de 5–8 m los valores son menos fiables: comprueba un triángulo antes de cortar todo.' : '';
-    var R = D / 2, stock = num($('liston').value), merma = num($('merma').value), precio = num($('precio').value);
-    var filas = '', total = 0, todas = [], maxL = 0;
-    piezas.forEach(function (p) {
-      var L = largo(p, R);
-      total += L * p.n; maxL = Math.max(maxL, L);
-      for (var k = 0; k < p.n; k++) todas.push(L);
-      filas += '<tr><td>' + (p.s ? '*' : '') + p.t + '</td><td>' + p.n + '</td><td class="largo">' + L +
-        '</td><td>B ' + p.i[0] + '°<br>P ' + p.i[1] + '°</td><td>B ' + p.d[0] + '°<br>P ' + p.d[1] + '°</td></tr>';
+    var key = $('modelo').value, m = M[key], estado = $('estado-calc');
+    var D = num($('diametro').value), w, t;
+    if ($('madera').value === 'otra') { w = num($('ancho').value); t = num($('grosor').value); }
+    else { var p = $('madera').value.split('x'); w = +p[0]; t = +p[1]; }
+    $('rapidos').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(num(b.dataset.d) === D)); });
+    if (!D || !w || !t) { estado.textContent = 'Escribe el diámetro y la medida de la madera.'; return; }
+    if (D < m.min || D > m.max) { estado.textContent = 'El domo ' + key + ' se calcula de ' + es(m.min) + ' a ' + es(m.max) + ' m de diámetro.'; return; }
+    estado.textContent = (t < 25 || t > 60) ? 'Revisa el grosor: lo habitual es entre 25 y 60 mm.' : '';
+    $('titulo').textContent = 'Domo ' + es(D) + 'm ' + key;
+    $('madera-txt').textContent = 'Grosor de listón ' + w + ' X ' + t;
+    var R = D / 2, filas = '';
+    m.d.forEach(function (s) {
+      var L = Math.round(s[2] * R + s[3] * t + s[4]);
+      var sim = s[5] === s[7] && s[6] === s[8];
+      filas += '<tr><td class="tipo">' + (sim ? '*' : '') + s[0] + ' ' + s[1] + '</td><td class="ang">' + ang(s[5], s[6]) +
+        '</td><td>' + barra(L) + '</td><td class="ang der">' + ang(s[7], s[8]) + '</td></tr>';
     });
     $('tbody').innerHTML = filas;
-    $('titulo-resultado').textContent = 'Domo de ' + fmt(D, D % 1 ? 1 : 0) + ' m';
-    $('r-altura').textContent = fmt(R * 1.188, 2) + ' m';
-    var metros = total / 1000 * (1 + merma);
-    $('r-metros').textContent = fmt(Math.ceil(metros), 0) + ' m';
-    var nota = $('nota-listones');
-    if (maxL + CORTE > stock) {
-      $('r-listones').textContent = '–';
-      nota.textContent = 'La pieza más larga (' + maxL + ' mm) no cabe en un listón de ' + fmt(stock / 1000, 2) + ' m: elige un listón más largo.';
-    } else {
-      var n = Math.ceil(listones(todas, stock) * (1 + merma));
-      $('r-listones').textContent = n + ' × ' + fmt(stock / 1000, 2) + ' m';
-      nota.textContent = 'Listones de ' + fmt(stock / 1000, 2) + ' m calculados con ' + CORTE + ' mm por corte de sierra' + (merma ? ' y un ' + Math.round(merma * 100) + ' % de margen.' : ', sin margen.');
-    }
-    var caja = $('caja-coste');
-    if (precio > 0) { caja.hidden = false; $('r-coste').textContent = fmt(Math.round(metros * precio), 0) + ' €'; } else { caja.hidden = true; }
   }
 
-  document.querySelectorAll('.rapidos button').forEach(function (b) {
-    b.addEventListener('click', function () { $('diametro').value = b.dataset.d; calcular(); });
+  $('modelo').addEventListener('change', function () { $('diametro').value = M[this.value].def; botones(); calcular(); });
+  $('madera').addEventListener('change', function () {
+    var otra = this.value === 'otra';
+    $('caja-w').hidden = !otra; $('caja-t').hidden = !otra; calcular();
   });
-  ['diametro', 'liston', 'precio', 'merma'].forEach(function (id) { $(id).addEventListener('input', calcular); });
+  ['diametro', 'ancho', 'grosor'].forEach(function (id) { $(id).addEventListener('input', calcular); });
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
-  calcular();
+  botones(); calcular();
 })();
 </script>
 </body></html>
