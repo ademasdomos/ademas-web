@@ -1,0 +1,52 @@
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s), c = window.AD;
+const EN = document.documentElement.lang === 'en', t = (es, en) => EN ? en : es;
+const menu = $('.menu'), nav = $('#nav');
+const abrir = v => { menu.setAttribute('aria-expanded', v); nav.classList.toggle('abierto', v); };
+menu.onclick = () => abrir(menu.getAttribute('aria-expanded') !== 'true');
+nav.onclick = e => { if (e.target.closest('a')) { abrir(false); sub.setAttribute('aria-expanded', false); desp.classList.remove('abierto'); } };
+const sub = $('.sub'), desp = $('.desplegable'), barra = $('.barra');
+sub.onclick = () => { const v = sub.getAttribute('aria-expanded') !== 'true'; sub.setAttribute('aria-expanded', v); desp.classList.toggle('abierto', v); };
+const fondo = () => barra.classList.toggle('solida', scrollY > 40 || nav.classList.contains('abierto'));
+addEventListener('scroll', fondo, { passive: true }); menu.addEventListener('click', fondo); fondo();
+$$('[data-modelo]').forEach(a => a.addEventListener('click', () => $('[name=Modelo]').value = a.dataset.modelo));
+$$('[data-tipo]').forEach(a => a.addEventListener('click', () => $('[name=Tipo]').value = a.dataset.tipo));
+$$('[data-dato]').forEach(e => { if (c[e.dataset.dato]) e.textContent = c[e.dataset.dato]; else e.closest('p').hidden = true; });
+$$('[data-red]').forEach(a => { const u = c[a.dataset.red]; if (u) { a.href = u; if (a.textContent.includes('[TODO]')) a.textContent = a.textContent.replace(' [TODO]', ''); } else a.hidden = true; });
+if (c.whatsapp) $('.wa').href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(t('Hola, tengo una duda sobre vuestros domos.', 'Hi, I have a question about your domes.'));
+$('#form').addEventListener('submit', e => {
+  e.preventDefault();
+  const texto = t('Hola, quiero un presupuesto.', 'Hi, I would like a quote.') + '\n' + [...new FormData(e.target)].map(([k, v]) => k + ': ' + v).join('\n');
+  const wa = !e.submitter || e.submitter.value === 'wa';
+  const destino = wa ? c.whatsapp : c.email;
+  if (!destino) { $('#estado').textContent = t('El envío aún no está activado.', 'Sending is not set up yet.'); return; }
+  const url = wa ? 'https://wa.me/' + destino + '?text=' + encodeURIComponent(texto)
+    : 'mailto:' + destino + '?subject=' + encodeURIComponent(t('Presupuesto de domo', 'Dome quote')) + '&body=' + encodeURIComponent(texto);
+  $('#estado').textContent = wa ? t('Abriendo WhatsApp. Pulsa enviar allí para que nos llegue.', 'Opening WhatsApp. Press send there so we receive it.') : t('Abriendo tu correo. Pulsa enviar allí para que nos llegue.', 'Opening your email. Press send there so we receive it.');
+  location.href = url;
+});
+if ($('#ver-planos')) $('#ver-planos').onclick = () => $('#aviso-planos').textContent = t('Viene próximamente. Estamos preparando los planos.', 'Coming soon. We are preparing the plans.');
+const fg = $('#form-guia');
+if (fg) fg.addEventListener('submit', async e => {
+  e.preventDefault();
+  const est = $('#estado-guia'), btn = fg.querySelector('button'), d = new FormData(fg);
+  const en = d.get('idioma') === 'en', url = en ? c.brevoFormEn : c.brevoForm;
+  if (!url) { est.textContent = t('La suscripción aún no está activada.', 'Sign-up is not active yet.'); return; }
+  const datos = new FormData();
+  datos.append('FIRSTNAME', d.get('nombre')); datos.append('EMAIL', d.get('email'));
+  datos.append('email_address_check', ''); datos.append('locale', en ? 'en' : 'es'); datos.append('html_type', 'simple');
+  btn.disabled = true; est.textContent = en ? 'Sending…' : 'Enviando…';
+  try {
+    let ok = false;
+    try {
+      const r = await fetch(url + '?isAjax=1', { method: 'POST', body: datos });
+      const j = await r.json().catch(() => ({}));
+      ok = r.ok && j.success !== false;
+    } catch (_) {
+      await fetch(url, { method: 'POST', body: datos, mode: 'no-cors' });
+      ok = true;
+    }
+    if (!ok) throw new Error('brevo');
+    fg.reset(); est.textContent = en ? 'Done! Check your inbox: we have just sent you the guide.' : '¡Listo! Revisa tu correo: te acabamos de enviar la guía.';
+  } catch (err) { est.textContent = en ? 'Something went wrong. Please try again or message us on WhatsApp.' : 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.'; }
+  btn.disabled = false;
+});
