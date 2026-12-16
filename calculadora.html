@@ -5,6 +5,9 @@
 .calc-form .ancho{grid-column:1/-1}
 .calc-form label{display:flex;flex-direction:column;gap:.3rem;font-weight:650}
 .calc-form [hidden]{display:none}
+.madera{display:grid;grid-template-columns:1fr 1.2fr;gap:1rem;align-items:center}
+.medidas{display:flex;flex-direction:column;gap:.8rem}
+#dibujo{width:100%;max-width:300px;justify-self:center}
 .rapidos{display:flex;flex-wrap:wrap;gap:.5rem}
 .rapidos button{font:650 .95rem Source,sans-serif;padding:.45rem .9rem;border:1px solid var(--bosque);border-radius:99px;background:var(--blanco);color:var(--bosque);cursor:pointer}
 .rapidos button[aria-pressed=true]{background:var(--bosque);color:var(--blanco)}
@@ -25,7 +28,7 @@
 .hoja .nota{font-size:.82rem;line-height:1.45;margin-top:1rem}
 .hoja .marca{text-align:center;font-weight:700;font-size:.85rem;margin-top:.6rem}
 .aviso{border-left:3px solid var(--ambar);padding:.25rem 1rem;margin:1.5rem 0}
-@media(max-width:599px){.calc-form{grid-template-columns:1fr}.hoja{padding:1rem .7rem}.hoja td.ang{font-size:.72rem;width:3.9rem}}
+@media(max-width:599px){.calc-form,.madera{grid-template-columns:1fr}.hoja{padding:1rem .7rem}.hoja td.ang{font-size:.72rem;width:3.9rem}}
 @media print{
  @page{margin:12mm}
  body{background:#fff;color:#000}
@@ -45,9 +48,10 @@
 <label>Diámetro del domo (m)<input id="diametro" type="number" inputmode="decimal" value="6" step="0.1"></label>
 <div class="ancho"><span style="font-weight:650">Tamaños habituales</span>
 <div class="rapidos" role="group" aria-label="Tamaños habituales" id="rapidos"></div></div>
-<label class="ancho">Madera (ancho × grosor)<select id="madera"><option value="68x32" selected>68 × 32 mm</option><option value="70x45">70 × 45 mm</option><option value="95x45">95 × 45 mm</option><option value="120x40">120 × 40 mm</option><option value="otra">Otra medida…</option></select></label>
-<label id="caja-w" hidden>Ancho (mm)<input id="ancho" type="number" inputmode="numeric" value="68" min="20" step="1"></label>
-<label id="caja-t" hidden>Grosor (mm)<input id="grosor" type="number" inputmode="numeric" value="32" min="15" step="1"></label>
+<div class="ancho madera"><div class="medidas"><span style="font-weight:650">Medida de tu madera</span>
+<label>Ancho del listón (mm)<input id="ancho" type="number" inputmode="numeric" value="68" min="20" step="1"></label>
+<label>Grosor del listón (mm)<input id="grosor" type="number" inputmode="numeric" value="32" min="15" step="1"></label></div>
+<svg id="dibujo" viewBox="0 0 270 160" role="img" aria-label="Sección del listón"></svg></div>
 <p class="ancho" id="estado-calc" role="status"></p>
 </form>
 
@@ -113,6 +117,24 @@
     return '<div class="barra"><svg viewBox="0 0 220 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,2 218,2 208,26 12,26" fill="none" stroke="#777" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>' + L + '</span></div>';
   };
 
+  // Dibujo del listón: se redibuja con las medidas
+  function dibujar(w, t) {
+    var svg = $('dibujo');
+    if (!(w > 0) || !(t > 0)) { svg.innerHTML = ''; return; }
+    var k = Math.min(120 / w, 66 / t), W = w * k, T = t * k, dx = 105, dy = -48, x = 40, y = 128;
+    var p = function (a) { return a.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' '); };
+    var A = [x, y], B = [x + W, y], C = [x + W, y - T], E = [x, y - T];
+    var mv = function (q) { return [q[0] + dx, q[1] + dy]; };
+    svg.innerHTML =
+      '<polygon points="' + p([E, C, mv(C), mv(E)]) + '" fill="#ead9b5" stroke="#5c4a2e" stroke-width="1.2"/>' +
+      '<polygon points="' + p([B, C, mv(C), mv(B)]) + '" fill="#d8bf8c" stroke="#5c4a2e" stroke-width="1.2"/>' +
+      '<polygon points="' + p([A, B, C, E]) + '" fill="#c9a66b" stroke="#5c4a2e" stroke-width="1.5"/>' +
+      '<line x1="' + x + '" y1="' + (y + 12) + '" x2="' + (x + W) + '" y2="' + (y + 12) + '" stroke="#1f3b2d" stroke-width="1.5"/>' +
+      '<text x="' + (x + W / 2) + '" y="' + (y + 27) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#1f3b2d">ancho ' + w + ' mm</text>' +
+      '<line x1="' + (x - 12) + '" y1="' + y + '" x2="' + (x - 12) + '" y2="' + (y - T) + '" stroke="#1f3b2d" stroke-width="1.5"/>' +
+      '<text x="' + (x - 18) + '" y="' + (y - T / 2) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#1f3b2d" transform="rotate(-90 ' + (x - 18) + ' ' + (y - T / 2) + ')">grosor ' + t + '</text>';
+  }
+
   function botones() {
     var m = M[$('modelo').value];
     $('rapidos').innerHTML = m.rapidos.map(function (d) { return '<button type="button" data-d="' + d + '">' + d + ' m</button>'; }).join('');
@@ -123,15 +145,14 @@
 
   function calcular() {
     var key = $('modelo').value, m = M[key], estado = $('estado-calc');
-    var D = num($('diametro').value), w, t;
-    if ($('madera').value === 'otra') { w = num($('ancho').value); t = num($('grosor').value); }
-    else { var p = $('madera').value.split('x'); w = +p[0]; t = +p[1]; }
+    var D = num($('diametro').value), w = num($('ancho').value), t = num($('grosor').value);
+    dibujar(w, t);
     $('rapidos').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(num(b.dataset.d) === D)); });
     if (!D || !w || !t) { estado.textContent = 'Escribe el diámetro y la medida de la madera.'; return; }
     if (D < m.min || D > m.max) { estado.textContent = 'El domo ' + key + ' se calcula de ' + es(m.min) + ' a ' + es(m.max) + ' m de diámetro.'; return; }
     estado.textContent = (t < 25 || t > 60) ? 'Revisa el grosor: lo habitual es entre 25 y 60 mm.' : '';
     $('titulo').textContent = 'Domo ' + es(D) + 'm ' + key;
-    $('madera-txt').textContent = 'Grosor de listón ' + w + ' X ' + t;
+    $('madera-txt').textContent = 'Listón: ancho ' + w + ' × grosor ' + t + ' mm';
     var R = D / 2, filas = '';
     m.d.forEach(function (s) {
       var L = Math.round(s[2] * R + s[3] * t + s[4]);
@@ -143,10 +164,6 @@
   }
 
   $('modelo').addEventListener('change', function () { $('diametro').value = M[this.value].def; botones(); calcular(); });
-  $('madera').addEventListener('change', function () {
-    var otra = this.value === 'otra';
-    $('caja-w').hidden = !otra; $('caja-t').hidden = !otra; calcular();
-  });
   ['diametro', 'ancho', 'grosor'].forEach(function (id) { $(id).addEventListener('input', calcular); });
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
   botones(); calcular();
