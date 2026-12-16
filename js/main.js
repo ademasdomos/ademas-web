@@ -25,10 +25,9 @@ $('#form').addEventListener('submit', e => {
   location.href = url;
 });
 if ($('#ver-planos')) $('#ver-planos').onclick = () => $('#aviso-planos').textContent = t('Viene próximamente. Estamos preparando los planos.', 'Coming soon. We are preparing the plans.');
-const fg = $('#form-guia');
-if (fg) fg.addEventListener('submit', async e => {
+$$('#form-guia, [data-guia]').forEach(fg => fg.addEventListener('submit', async e => {
   e.preventDefault();
-  const est = $('#estado-guia'), btn = fg.querySelector('button'), d = new FormData(fg);
+  const est = fg.querySelector('[role=status]'), btn = fg.querySelector('button'), d = new FormData(fg);
   const en = d.get('idioma') === 'en', url = en ? c.brevoFormEn : c.brevoForm;
   if (!url) { est.textContent = t('La suscripción aún no está activada.', 'Sign-up is not active yet.'); return; }
   const datos = new FormData();
@@ -49,4 +48,4 @@ if (fg) fg.addEventListener('submit', async e => {
     fg.reset(); est.textContent = en ? 'Done! Check your inbox: we have just sent you the guide.' : '¡Listo! Revisa tu correo: te acabamos de enviar la guía.';
   } catch (err) { est.textContent = en ? 'Something went wrong. Please try again or message us on WhatsApp.' : 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.'; }
   btn.disabled = false;
-});
+}));
