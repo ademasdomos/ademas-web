@@ -27,6 +27,16 @@
 .hoja .barra span{position:relative;display:block;text-align:center;line-height:24px;font-size:.92rem}
 .hoja .nota{font-size:.82rem;line-height:1.45;margin-top:1rem}
 .hoja .marca{text-align:center;font-weight:700;font-size:.85rem;margin-top:.6rem}
+.guia-calc{display:grid;grid-template-columns:150px 1fr;gap:1.25rem;align-items:start;background:#fff;border:1px solid var(--piedra);border-radius:10px;padding:1.25rem;margin:2rem 0}
+.guia-calc img{width:100%;border-radius:6px}
+.guia-calc h2{margin:0 0 .4rem;font-size:1.2rem}
+.guia-calc p{margin:0 0 .7rem}
+.guia-calc form{display:grid;gap:.6rem;grid-template-columns:1fr 1fr;max-width:none;margin:0;padding:0;background:none;border:0}
+.guia-calc input[name]{padding:.6rem .7rem}
+.guia-calc .check{display:flex;gap:.4rem;font-size:.82rem;font-weight:400;line-height:1.35}
+.guia-calc .ancho{grid-column:1/-1}
+#estado-guia{margin:0;font-weight:650;color:var(--madera)}#estado-guia:empty{display:none}
+@media(max-width:599px){.guia-calc,.guia-calc form{grid-template-columns:1fr}.guia-calc img{max-width:180px}}
 .aviso{border-left:3px solid var(--ambar);padding:.25rem 1rem;margin:1.5rem 0}
 @media(max-width:599px){.calc-form,.madera{grid-template-columns:1fr}.hoja{padding:1rem .7rem}.hoja td.ang{font-size:.72rem;width:3.9rem}}
 @media print{
@@ -63,16 +73,27 @@
 <tbody id="tbody"></tbody>
 </table>
 <div class="nota">*ángulos iguales en ambos lados<br>B = brazo de ingletadora<br>P = plato de ingletadora</div>
-<div class="marca">Ademas Domos · ademas.es</div>
+<div class="marca">Ademas Domos · ademas.es · WhatsApp +34 689 873 735</div>
 </div>
 
 <p class="aviso no-imprimir"><strong>Antes de cortar todo:</strong> corta y monta primero un triángulo de cada tipo y comprueba que encaja. El ancho del listón no cambia los largos; el grosor sí.</p>
 
 <div class="acciones no-imprimir"><button class="btn" type="button" onclick="window.print()">Imprimir o guardar en PDF</button><a class="btn claro" href="kits.html">Prefiero el kit ya cortado</a></div>
 
+<section class="guia-calc no-imprimir" id="guia"><img src="img/guia-rapida-domos-portada.jpg" alt="Portada de la Guía rápida para construir tu domo de madera" width="1200" height="675" loading="lazy"><div>
+<h2>¿Vas a construir tu domo? Llévate la guía gratis</h2>
+<p>Con tu lista de corte ya tienes las medidas. La <strong>Guía rápida para construir tu domo</strong> (16 páginas, PDF) te explica el sistema GoodKarma, qué preparar antes de empezar y cómo organizar el montaje. Te la enviamos por correo junto a nuestro boletín.</p>
+<form id="form-guia"><input name="nombre" autocomplete="given-name" placeholder="Nombre" aria-label="Nombre" required><input name="email" type="email" autocomplete="email" placeholder="Tu correo" aria-label="Correo electrónico" required><input type="hidden" name="idioma" value="es">
+<label class="ancho check"><input type="checkbox" required><span>Quiero recibir la guía y el boletín de Ademas Domos. He leído la <a href="privacidad.html">política de privacidad</a>. Puedes darte de baja cuando quieras.</span></label>
+<div class="ancho"><button class="btn" type="submit">Quiero la guía</button></div><p class="ancho" id="estado-guia" role="status"></p></form>
+</div></section>
+
 <h2 class="no-imprimir">¿Necesitas más?</h2>
 <p class="no-imprimir">Si quieres el domo con las piezas ya cortadas y marcadas, mira nuestros <a href="kits.html">kits de autoconstrucción</a>. Para aprender a montarlo con nosotros, mira los <a href="index.html#cursos">cursos</a>, o <a href="organiza-un-curso.html">organiza un curso en tu terreno</a>. Y si quieres los planos completos con instrucciones, tienes los <a href="planos.html">planos en PDF</a>.</p>
+<p class="no-imprimir">¿Dudas con tu lista de corte o con tu proyecto? Escríbenos por <a href="https://wa.me/34689873735?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20calculadora%20de%20domos." target="_blank" rel="noopener">WhatsApp (+34 689 873 735)</a> o a <a href="mailto:ademasdomos@gmail.com">ademasdomos@gmail.com</a>.</p>
 </main>
+<a class="wa no-imprimir" href="https://wa.me/34689873735?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20calculadora%20de%20domos." target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">WhatsApp</a>
+<script src="js/config.js"></script>
 <script>
 (function () {
   // 3V: Kruschke, 7/12 de esfera. 4V: cuerdas iguales, 1/2 esfera. Unión GoodKarma, giro horario.
@@ -178,6 +199,26 @@
   ['diametro', 'ancho', 'grosor'].forEach(function (id) { $(id).addEventListener('input', calcular); });
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
   botones(); calcular();
+})();
+(function () {
+  var fg = document.getElementById('form-guia'); if (!fg) return;
+  fg.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var est = document.getElementById('estado-guia'), btn = fg.querySelector('button'), d = new FormData(fg), url = window.AD && window.AD.brevoForm;
+    if (!url) { est.textContent = 'La suscripción aún no está activada.'; return; }
+    var datos = new FormData();
+    datos.append('FIRSTNAME', d.get('nombre')); datos.append('EMAIL', d.get('email'));
+    datos.append('email_address_check', ''); datos.append('locale', 'es'); datos.append('html_type', 'simple');
+    btn.disabled = true; est.textContent = 'Enviando…';
+    try {
+      var ok = false;
+      try { var r = await fetch(url + '?isAjax=1', { method: 'POST', body: datos }); var j = await r.json().catch(function () { return {}; }); ok = r.ok && j.success !== false; }
+      catch (_) { await fetch(url, { method: 'POST', body: datos, mode: 'no-cors' }); ok = true; }
+      if (!ok) throw new Error('brevo');
+      fg.reset(); est.textContent = '¡Listo! Revisa tu correo: te acabamos de enviar la guía.';
+    } catch (err) { est.textContent = 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.'; }
+    btn.disabled = false;
+  });
 })();
 </script>
 </body></html>
