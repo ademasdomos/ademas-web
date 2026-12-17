@@ -210,14 +210,72 @@
     suelo.rotation.x = -Math.PI / 2; suelo.position.y = -0.002; escena.add(suelo);
     var rejilla = new THREE.GridHelper(40, 40, 0xcfc5b0, 0xd7cfbc); rejilla.position.y = 0.001; escena.add(rejilla); // cuadros de 1 m
 
-    // Persona de 1,75 m
+    // Klaus (1,75 m) con la camiseta amarilla de Ademas Domos, bailando junto al domo
     persona = new THREE.Group();
-    var ropa = new THREE.MeshLambertMaterial({ color: 0x17291f }), piel = new THREE.MeshLambertMaterial({ color: 0xc89b74 });
-    function caja(w, h, d, x, y, mat) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, 0); persona.add(m); }
-    caja(0.13, 0.86, 0.15, -0.09, 0.43, ropa); caja(0.13, 0.86, 0.15, 0.09, 0.43, ropa);
-    caja(0.40, 0.62, 0.22, 0, 1.17, ropa);
-    caja(0.09, 0.62, 0.10, -0.26, 1.15, ropa); caja(0.09, 0.62, 0.10, 0.26, 1.15, ropa);
-    var cabeza = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 14), piel); cabeza.position.y = ALTO_PERSONA - 0.115; persona.add(cabeza);
+    var M = function (c) { return new THREE.MeshLambertMaterial({ color: c }); };
+    var piel = M(0xd9a47c), amarillo = M(0xf2c230), vaquero = M(0x2f4a6d), zapas = M(0xf4f1ea), suela = M(0x3a3a3a), pelo = M(0x5a4030);
+    var lienzo = document.createElement('canvas'); lienzo.width = 256; lienzo.height = 320;
+    var cx = lienzo.getContext('2d'); cx.fillStyle = '#f2c230'; cx.fillRect(0, 0, 256, 320);
+    cx.strokeStyle = '#17291f'; cx.lineWidth = 7; cx.beginPath(); cx.arc(128, 150, 46, Math.PI, 0); cx.lineTo(82, 150); cx.stroke(); // domo
+    cx.beginPath(); cx.moveTo(98, 150); cx.lineTo(113, 112); cx.lineTo(128, 150); cx.lineTo(143, 112); cx.lineTo(158, 150); cx.moveTo(113, 112); cx.lineTo(143, 112); cx.stroke();
+    cx.fillStyle = '#17291f'; cx.textAlign = 'center'; cx.font = 'bold 50px sans-serif'; cx.fillText('ADEMAS', 128, 210); cx.font = 'bold 40px sans-serif'; cx.fillText('DOMOS', 128, 252);
+    var tex = new THREE.CanvasTexture(lienzo); tex.anisotropy = 4;
+    var pecho = new THREE.MeshLambertMaterial({ map: tex });
+    function pieza(w, h, d, x, y, z, mat, padre) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); padre.add(m); return m; }
+    function nodo(x, y, z, padre) { var g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g; }
+    var cuerpo = nodo(0, 0, 0, persona), cadera = nodo(0, 0.94, 0, cuerpo);
+    pieza(0.36, 0.16, 0.21, 0, -0.02, 0, vaquero, cadera);
+    var tronco = nodo(0, 0.04, 0, cadera);
+    pieza(0.42, 0.52, 0.23, 0, 0.27, 0, [amarillo, amarillo, amarillo, amarillo, pecho, amarillo], tronco);
+    pieza(0.09, 0.06, 0.09, 0, 0.55, 0, piel, tronco); // cuello
+    // Cabeza estilo South Park: la cara recortada de la foto de Klaus, plana y siempre mirando a la cámara
+    var cabeza = nodo(0, 0.6, 0, tronco);
+    var matCara = new THREE.SpriteMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.1 });
+    new THREE.TextureLoader().load(window.CARA_KLAUS || 'img/klaus-cara.png', function (t) { matCara.map = t; matCara.needsUpdate = true; });
+    var cara = new THREE.Sprite(matCara); cara.scale.set(0.33, 0.52, 1); cara.position.y = 0.21; cabeza.add(cara);
+    var brazos = [-1, 1].map(function (l) {
+      var hombro = nodo(0.26 * l, 0.48, 0, tronco);
+      pieza(0.13, 0.14, 0.14, 0, -0.05, 0, amarillo, hombro); // manga
+      pieza(0.085, 0.28, 0.09, 0, -0.16, 0, piel, hombro);
+      var codo = nodo(0, -0.29, 0, hombro);
+      pieza(0.08, 0.26, 0.08, 0, -0.13, 0, piel, codo);
+      pieza(0.09, 0.09, 0.05, 0, -0.29, 0, piel, codo);
+      return { hombro: hombro, codo: codo, l: l };
+    });
+    var piernas = [-1, 1].map(function (l) {
+      var muslo = nodo(0.1 * l, 0.94, 0, cuerpo);
+      pieza(0.14, 0.46, 0.15, 0, -0.23, 0, vaquero, muslo);
+      var rodilla = nodo(0, -0.45, 0, muslo);
+      pieza(0.13, 0.42, 0.14, 0, -0.21, 0, vaquero, rodilla);
+      var tobillo = nodo(0, -0.42, 0, rodilla);
+      pieza(0.12, 0.06, 0.27, 0, -0.035, 0.05, zapas, tobillo); pieza(0.125, 0.015, 0.275, 0, -0.068, 0.05, suela, tobillo);
+      return { muslo: muslo, rodilla: rodilla, tobillo: tobillo, l: l };
+    });
+    var bailar = !matchMedia('(prefers-reduced-motion: reduce)').matches, reloj = new THREE.Clock();
+    // Pasos tipo "C-walk shuffle": punta y talón que giran hacia dentro y fuera, rebote y brazos sueltos
+    window.animarPersona = function () {
+      if (!bailar || !persona.visible) return;
+      var t = reloj.getElapsedTime() * 2 * Math.PI * 1.1, rebote = Math.abs(Math.sin(t));
+      cuerpo.position.y = -0.05 * (1 - rebote);
+      cuerpo.position.x = 0.07 * Math.sin(t / 2);
+      cadera.rotation.y = 0.25 * Math.sin(t / 2); cadera.rotation.z = 0.06 * Math.sin(t);
+      tronco.rotation.x = 0.12; tronco.rotation.y = -0.15 * Math.sin(t / 2);
+      cara.position.y = 0.21 + 0.02 * rebote; matCara.rotation = 0.12 * Math.sin(t / 2); // la cara se balancea como un recorte de papel
+      piernas.forEach(function (p) {
+        var f = Math.sin(t / 2 + (p.l > 0 ? 0 : Math.PI)), alza = Math.max(0, f);
+        p.muslo.rotation.x = -0.5 * alza - 0.1;
+        p.muslo.rotation.z = 0.12 * p.l * Math.sin(t);
+        p.rodilla.rotation.x = 0.9 * alza + 0.25 * (1 - rebote);
+        p.tobillo.rotation.x = -0.4 * alza + 0.15;
+        p.muslo.rotation.y = 0.55 * Math.sin(t + p.l) * p.l; // punta hacia dentro y hacia fuera
+      });
+      brazos.forEach(function (b) {
+        var f = Math.sin(t / 2 + (b.l > 0 ? Math.PI : 0));
+        b.hombro.rotation.x = -0.7 * f - 0.2; b.hombro.rotation.z = (0.35 + 0.15 * rebote) * b.l;
+        b.codo.rotation.x = -1.1 - 0.4 * rebote;
+      });
+    };
+    if (!bailar) { brazos.forEach(function (b) { b.hombro.rotation.z = 0.12 * b.l; }); }
     escena.add(persona);
 
     var matMadera = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -250,7 +308,7 @@
     grupoDomo.add(new THREE.Mesh(g, matMadera), new THREE.LineSegments(gl, matLineas));
     escena.add(grupoDomo);
     dibujarLetras(R);
-    persona.position.set(R + 1.0, 0, 0.6);
+    persona.position.set(R + 1.2, 0, 0.8); persona.rotation.y = 0.5;
   }
 
   // Letras de los listones (A, B, C…) como en la lista de corte; se encienden y apagan con el botón «Letras»
@@ -336,7 +394,7 @@
       renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix();
     };
     new ResizeObserver(ajustar).observe(visor); ajustar();
-    (function bucle() { requestAnimationFrame(bucle); controles.update(); renderer.render(escena, camara); })();
+    (function bucle() { requestAnimationFrame(bucle); controles.update(); window.animarPersona && window.animarPersona(); renderer.render(escena, camara); })();
   } else {
     ['zoom-mas', 'zoom-menos', 'vista-inicial', 'ver-persona', 'ver-letras'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
   }
