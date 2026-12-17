@@ -27,16 +27,6 @@
 .hoja .barra span{position:relative;display:block;text-align:center;line-height:24px;font-size:.92rem}
 .hoja .nota{font-size:.82rem;line-height:1.45;margin-top:1rem}
 .hoja .marca{text-align:center;font-weight:700;font-size:.85rem;margin-top:.6rem}
-.guia-calc{display:grid;grid-template-columns:150px 1fr;gap:1.25rem;align-items:start;background:#fff;border:1px solid var(--piedra);border-radius:10px;padding:1.25rem;margin:2rem 0}
-.guia-calc img{width:100%;border-radius:6px}
-.guia-calc h2{margin:0 0 .4rem;font-size:1.2rem}
-.guia-calc p{margin:0 0 .7rem}
-.guia-calc form{display:grid;gap:.6rem;grid-template-columns:1fr 1fr;max-width:none;margin:0;padding:0;background:none;border:0}
-.guia-calc input[name]{padding:.6rem .7rem}
-.guia-calc .check{display:flex;gap:.4rem;font-size:.82rem;font-weight:400;line-height:1.35}
-.guia-calc .ancho{grid-column:1/-1}
-#estado-guia{margin:0;font-weight:650;color:var(--madera)}#estado-guia:empty{display:none}
-@media(max-width:599px){.guia-calc,.guia-calc form{grid-template-columns:1fr}.guia-calc img{max-width:180px}}
 .telegram-calc{margin:1.25rem 0}
 .telegram-calc a{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.85rem 1.1rem;border-radius:10px;background:var(--bosque);color:var(--blanco);text-decoration:none}
 .telegram-calc svg{color:var(--ambar);flex:none}
@@ -87,14 +77,6 @@
 <p class="aviso no-imprimir"><strong>Antes de cortar todo:</strong> corta y monta primero un triángulo de cada tipo y comprueba que encaja. El ancho del listón no cambia los largos; el grosor sí.</p>
 
 <div class="acciones no-imprimir"><button class="btn" type="button" onclick="window.print()">Imprimir o guardar en PDF</button><a class="btn claro" href="kits.html">Prefiero el kit ya cortado</a></div>
-
-<section class="guia-calc no-imprimir" id="guia"><img src="img/guia-rapida-domos-portada.jpg" alt="Portada de la Guía rápida para construir tu domo de madera" width="1200" height="675" loading="lazy"><div>
-<h2>¿Vas a construir tu domo? Llévate la guía gratis</h2>
-<p>Con tu lista de corte ya tienes las medidas. La <strong>Guía rápida para construir tu domo</strong> (16 páginas, PDF) te explica el sistema GoodKarma, qué preparar antes de empezar y cómo organizar el montaje. Te la enviamos por correo junto a nuestro boletín.</p>
-<form id="form-guia"><input name="nombre" autocomplete="given-name" placeholder="Nombre" aria-label="Nombre" required><input name="email" type="email" autocomplete="email" placeholder="Tu correo" aria-label="Correo electrónico" required><input type="hidden" name="idioma" value="es">
-<label class="ancho check"><input type="checkbox" required><span>Quiero recibir la guía y el boletín de Ademas Domos. He leído la <a href="privacidad.html">política de privacidad</a>. Puedes darte de baja cuando quieras.</span></label>
-<div class="ancho"><button class="btn" type="submit">Quiero la guía</button></div><p class="ancho" id="estado-guia" role="status"></p></form>
-</div></section>
 
 <p class="telegram-calc no-imprimir abajo"><a href="https://t.me/ademasdomosacademia" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M21.5 3.6 2.9 10.8c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8l3.1-14.7c.3-1.3-.5-1.9-1.3-1.5zM9.6 14l8.9-5.6c.4-.3.8-.1.5.2l-7.4 6.7-.3 3.1z" fill="currentColor"/></svg><span><strong>Únete a Ademas Domos Academia en Telegram:</strong> comparte tu proyecto, resuelve dudas sobre tu lista de corte y aprende de otros autoconstructores.</span><span class="tg-boton">Unirme al grupo</span></a></p>
 
@@ -209,26 +191,6 @@
   ['diametro', 'ancho', 'grosor'].forEach(function (id) { $(id).addEventListener('input', calcular); });
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
   botones(); calcular();
-})();
-(function () {
-  var fg = document.getElementById('form-guia'); if (!fg) return;
-  fg.addEventListener('submit', async function (e) {
-    e.preventDefault();
-    var est = document.getElementById('estado-guia'), btn = fg.querySelector('button'), d = new FormData(fg), url = window.AD && window.AD.brevoForm;
-    if (!url) { est.textContent = 'La suscripción aún no está activada.'; return; }
-    var datos = new FormData();
-    datos.append('FIRSTNAME', d.get('nombre')); datos.append('EMAIL', d.get('email'));
-    datos.append('email_address_check', ''); datos.append('locale', 'es'); datos.append('html_type', 'simple');
-    btn.disabled = true; est.textContent = 'Enviando…';
-    try {
-      var ok = false;
-      try { var r = await fetch(url + '?isAjax=1', { method: 'POST', body: datos }); var j = await r.json().catch(function () { return {}; }); ok = r.ok && j.success !== false; }
-      catch (_) { await fetch(url, { method: 'POST', body: datos, mode: 'no-cors' }); ok = true; }
-      if (!ok) throw new Error('brevo');
-      fg.reset(); est.textContent = '¡Listo! Revisa tu correo: te acabamos de enviar la guía.';
-    } catch (err) { est.textContent = 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.'; }
-    btn.disabled = false;
-  });
 })();
 </script>
 </body></html>
