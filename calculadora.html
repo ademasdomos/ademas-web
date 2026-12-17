@@ -67,12 +67,33 @@
  .hoja .nota{font-size:11pt;color:#000;margin-top:6mm}
  .hoja .marca{font-size:11pt}
 }
+
+main.texto.ancha{max-width:1200px}
+main.ancha>p{max-width:68ch}
+.disenador{display:grid;gap:0 2rem;grid-template-areas:"form" "visor" "res"}
+.disenador>.calc-form{grid-area:form}.visor-col{grid-area:visor}.resultados{grid-area:res;min-width:0}
+@media(min-width:960px){.disenador{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"form visor" "res visor"}.visor-col{position:sticky;top:1rem;align-self:start;margin-top:1.5rem}}
+.visor{position:relative;height:min(78vw,440px);border:1px solid var(--piedra);border-radius:10px;overflow:hidden;background:#eef0ea;touch-action:none}
+@media(min-width:960px){.visor{height:min(calc(100vh - 13rem),560px)}}
+.visor canvas{display:block;width:100%;height:100%;cursor:grab}.visor canvas:active{cursor:grabbing}
+.visor-botones{position:absolute;top:.6rem;right:.6rem;display:flex;gap:.4rem}
+.visor-botones button{min-width:2.4rem;height:2.4rem;padding:0 .7rem;font:650 .95rem Source,sans-serif;border:1px solid var(--piedra);border-radius:6px;background:#fffe;color:var(--bosque);cursor:pointer}
+.visor-botones button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#visor-cifras{position:absolute;left:.75rem;bottom:.6rem;right:.75rem;width:fit-content;font-weight:650;font-size:.88rem;background:#fffd;padding:.2rem .55rem;border-radius:6px;pointer-events:none}
+#visor-aviso{position:absolute;inset:0;display:grid;place-items:center;padding:2rem;text-align:center}
+#visor-aviso[hidden]{display:none}
+.visor-ayuda{font-size:.88rem;margin:.5rem 0 1rem;color:#4b5a50}
+.descargas{background:#fff;border:1px solid var(--piedra);border-radius:10px;padding:1rem 1.1rem;display:grid;gap:.6rem}
+.descargas h3{margin:0;font-size:1.1rem}.descargas p{margin:0;font-size:.9rem}
+.descargas .acciones .btn{padding:.55rem 1rem}
+@media print{.disenador{display:block}}
 </style>
-</head><body><main class="texto">
+</head><body><main class="texto ancha">
 <p class="volver no-imprimir"><a href="index.html">Volver al inicio</a></p>
 <h1 class="no-imprimir">Calculadora de domos GoodKarma</h1>
 <p class="no-imprimir">Lista de corte para un domo geodésico con el sistema GoodKarma: triángulos independientes, sin conectores. Elige el modelo, el diámetro y tu madera, y obtienes el largo de cada listón, los ángulos de la ingletadora y las cantidades.</p>
 
+<div class="disenador">
 <form class="calc-form no-imprimir" id="calc" novalidate>
 <label>Modelo<select id="modelo"><option value="3V">3V · domos de 5 y 6 m</option><option value="4V">4V · domos de 7 y 8 m</option></select></label>
 <label>Diámetro del domo (m)<input id="diametro" type="number" inputmode="decimal" value="6" step="0.1"></label>
@@ -84,7 +105,21 @@
 <svg id="dibujo" viewBox="0 0 270 160" role="img" aria-label="Sección del listón"></svg></div>
 <p class="ancho" id="estado-calc" role="status"></p>
 </form>
-
+<div class="visor-col no-imprimir">
+<div class="visor" id="visor" aria-label="Modelo 3D del domo. Arrastra para girarlo y usa la rueda o dos dedos para acercarte.">
+<div class="visor-botones"><button type="button" id="zoom-mas" aria-label="Acercar">+</button><button type="button" id="zoom-menos" aria-label="Alejar">−</button><button type="button" id="vista-inicial">Vista inicial</button><button type="button" id="ver-persona" aria-pressed="true">Persona</button></div>
+<div id="visor-cifras"></div>
+<p id="visor-aviso" hidden></p>
+</div>
+<p class="visor-ayuda">Arrastra para girar el domo. Con la rueda del ratón o con dos dedos te acercas hasta ver cada listón. La persona mide 1,75 m y cada cuadro del suelo es 1 m.</p>
+<div class="descargas">
+<h3>Descarga el modelo 3D</h3>
+<p>Tu domo con sus <span id="n-triangulos">105</span> triángulos de listón, con tu medida de madera y en metros, para seguir trabajando en SketchUp, Blender u otro programa 3D.</p>
+<div class="acciones"><button class="btn" type="button" id="bajar-dae">Para SketchUp (.dae)</button><button class="btn claro" type="button" id="bajar-obj">Archivo .obj</button></div>
+<p>En SketchUp: Archivo › Importar y elige el archivo .dae. Cada triángulo llega como un grupo aparte. El modelo es orientativo: para cortar, usa siempre los largos y ángulos de la lista de corte.</p>
+</div>
+</div>
+<div class="resultados">
 <div class="hoja">
 <h2 id="titulo"></h2>
 <p class="sub">base alineada<br><span id="madera-txt"></span></p>
@@ -97,6 +132,9 @@
 </div>
 
 <p class="aviso no-imprimir"><strong>Antes de cortar todo:</strong> corta y monta primero un triángulo de cada tipo y comprueba que encaja. El ancho del listón no cambia los largos; el grosor sí.</p>
+
+</div>
+</div>
 
 <div class="acciones no-imprimir"><button class="btn" type="button" onclick="window.print()">Imprimir o guardar en PDF</button><a class="btn claro" href="kits.html">Prefiero el kit ya cortado</a></div>
 
@@ -210,6 +248,7 @@
         '</td><td>' + barra(L) + '</td><td class="ang der">' + ang(s[7], s[8]) + '</td></tr>';
     });
     $('tbody').innerHTML = filas;
+    if (window.actualizarDomo) window.actualizarDomo(key, D, w, t);
     var n = $('tbody').rows.length, alto = (n > 12 ? 167 : 184) / n, bar = Math.min(13, alto - 3.2), hoja = document.querySelector('.hoja');
     hoja.style.setProperty('--bar', bar.toFixed(1) + 'mm');
     hoja.style.setProperty('--pad', Math.max(0.5, (alto - bar) / 2 - 0.4).toFixed(1) + 'mm');
@@ -222,4 +261,7 @@
   botones(); calcular();
 })();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="js/visor-domo.js"></script>
 </body></html>
