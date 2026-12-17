@@ -4,37 +4,6 @@
   var PROF = 0.068, GRUESO = 0.032; // listón: ancho hacia dentro del domo × grosor (se cambian desde el formulario)
   var ALTO_PERSONA = 1.75;
 
-  // ---------- Geometría: icosaedro 3V (105 triángulos, base alineada) o 4V (160 triángulos, media esfera) ----------
-  function domoUnitario(v) {
-    var s5 = Math.sqrt(5), base = [[0, 0, 1]];
-    for (var i = 0; i < 5; i++) { var a = i * 2 * Math.PI / 5; base.push([2 / s5 * Math.cos(a), 2 / s5 * Math.sin(a), 1 / s5]); }
-    for (i = 0; i < 5; i++) { a = i * 2 * Math.PI / 5 + Math.PI / 5; base.push([2 / s5 * Math.cos(a), 2 / s5 * Math.sin(a), -1 / s5]); }
-    base.push([0, 0, -1]);
-    var U = function (i) { return 1 + (i % 5); }, L = function (i) { return 6 + (i % 5); }, F = [];
-    for (i = 0; i < 5; i++) { F.push([0, U(i), U(i + 1)]); F.push([U(i), L(i), U(i + 1)]); F.push([U(i + 1), L(i), L(i + 1)]); F.push([11, L(i + 1), L(i)]); }
-    var verts = [], mapa = {}, tris = [];
-    function vid(p) {
-      var n = Math.hypot(p[0], p[1], p[2]), q = [p[0] / n, p[1] / n, p[2] / n], k = q.map(function (x) { return x.toFixed(5); }).join(',');
-      if (!(k in mapa)) { mapa[k] = verts.length; verts.push(q); }
-      return mapa[k];
-    }
-    F.forEach(function (f) {
-      var A = base[f[0]], B = base[f[1]], C = base[f[2]], P = [];
-      for (var i = 0; i <= v; i++) { P[i] = []; for (var j = 0; j <= v - i; j++) P[i][j] = vid([0, 1, 2].map(function (d) { return A[d] + (B[d] - A[d]) * i / v + (C[d] - A[d]) * j / v; })); }
-      for (i = 0; i < v; i++) for (j = 0; j < v - i; j++) { tris.push([P[i][j], P[i + 1][j], P[i][j + 1]]); if (j < v - i - 1) tris.push([P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]); }
-    });
-    var zc = v === 3 ? -0.1876 : 0, dentro = verts.map(function (p) { return p[2] >= zc - 1e-3; });
-    tris = tris.filter(function (t) { return dentro[t[0]] && dentro[t[1]] && dentro[t[2]]; });
-    // Base plana: los nudos de abajo bajan al plano del suelo sin salir de la esfera
-    verts = verts.map(function (p) {
-      if (v !== 3 || p[2] > -0.15) return p;
-      var s = Math.sqrt(1 - zc * zc) / Math.hypot(p[0], p[1]);
-      return [p[0] * s, p[1] * s, zc];
-    });
-    return { verts: verts, tris: tris, zBase: zc };
-  }
-  var DOMOS = { '3V': domoUnitario(3), '4V': domoUnitario(4) }, FREC = '3V', U1 = DOMOS[FREC];
-
   var sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
   var add = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
   var mul = function (a, s) { return [a[0] * s, a[1] * s, a[2] * s]; };
@@ -42,13 +11,97 @@
   var cross = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
   var unit = function (a) { var n = Math.hypot(a[0], a[1], a[2]); return [a[0] / n, a[1] / n, a[2] / n]; };
 
+  // ---------- Geometría ----------
+  // 3V: Kruschke, 7/12 de esfera, base alineada (105 triángulos, los mismos que la lista de corte).
+  // 4V: icosaedro subdividido, media esfera (160 triángulos).
+  function icosaedro() {
+    var s5 = Math.sqrt(5), base = [[0, 0, 1]];
+    for (var i = 0; i < 5; i++) { var a = i * 2 * Math.PI / 5; base.push([2 / s5 * Math.cos(a), 2 / s5 * Math.sin(a), 1 / s5]); }
+    for (i = 0; i < 5; i++) { a = i * 2 * Math.PI / 5 + Math.PI / 5; base.push([2 / s5 * Math.cos(a), 2 / s5 * Math.sin(a), -1 / s5]); }
+    base.push([0, 0, -1]);
+    var U = function (i) { return 1 + (i % 5); }, L = function (i) { return 6 + (i % 5); }, F = [];
+    for (i = 0; i < 5; i++) { F.push([0, U(i), U(i + 1)]); F.push([U(i), L(i), U(i + 1)]); F.push([U(i + 1), L(i), L(i + 1)]); F.push([11, L(i + 1), L(i)]); }
+    return { base: base, F: F };
+  }
+  function normal1(p) { var n = Math.hypot(p[0], p[1], p[2]); return [p[0] / n, p[1] / n, p[2] / n]; }
+  function malla() {
+    var verts = [], mapa = {};
+    return {
+      verts: verts,
+      vid: function (p) {
+        var q = normal1(p), k = q.map(function (x) { return x.toFixed(5); }).join(',');
+        if (!(k in mapa)) { mapa[k] = verts.length; verts.push(q); }
+        return mapa[k];
+      }
+    };
+  }
+  function domoUnitario(v) {
+    var ico = icosaedro(), base = ico.base, m = malla(), tris = [];
+    ico.F.forEach(function (f) {
+      var A = base[f[0]], B = base[f[1]], C = base[f[2]], P = [];
+      for (var i = 0; i <= v; i++) { P[i] = []; for (var j = 0; j <= v - i; j++) P[i][j] = m.vid([0, 1, 2].map(function (d) { return A[d] + (B[d] - A[d]) * i / v + (C[d] - A[d]) * j / v; })); }
+      for (i = 0; i < v; i++) for (j = 0; j < v - i; j++) { tris.push([P[i][j], P[i + 1][j], P[i][j + 1]]); if (j < v - i - 1) tris.push([P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]); }
+    });
+    var verts = m.verts, dentro = verts.map(function (p) { return p[2] >= -1e-3; });
+    tris = tris.filter(function (t) { return dentro[t[0]] && dentro[t[1]] && dentro[t[2]]; });
+    return { verts: verts, tris: tris, zBase: 0 };
+  }
+  // Kruschke 3V: los nudos de cada arista del icosaedro se colocan a la cuerda D (0,329706 del radio) de
+  // cada vértice; el centro de cada cara va a su centroide. Así salen las cuerdas de Acidome y la base plana.
+  var CUERDAS_3V = { a: 0.441056346, b: 0.421488788, c: 0.382290193, d: 0.32970647 };
+  function domoKruschke3V() {
+    var ico = icosaedro(), base = ico.base, m = malla(), tris = [];
+    var fi = 2 * Math.asin(CUERDAS_3V.d / 2);
+    function slerp(a, b, t) {
+      var om = Math.acos(a[0] * b[0] + a[1] * b[1] + a[2] * b[2]), s = Math.sin(om);
+      return [0, 1, 2].map(function (d) { return Math.sin(om - t) / s * a[d] + Math.sin(t) / s * b[d]; });
+    }
+    ico.F.forEach(function (f) {
+      var A = base[f[0]], B = base[f[1]], C = base[f[2]], P = {};
+      P['300'] = m.vid(A); P['030'] = m.vid(B); P['003'] = m.vid(C);
+      P['210'] = m.vid(slerp(A, B, fi)); P['120'] = m.vid(slerp(B, A, fi));
+      P['021'] = m.vid(slerp(B, C, fi)); P['012'] = m.vid(slerp(C, B, fi));
+      P['102'] = m.vid(slerp(C, A, fi)); P['201'] = m.vid(slerp(A, C, fi));
+      P['111'] = m.vid([A[0] + B[0] + C[0], A[1] + B[1] + C[1], A[2] + B[2] + C[2]]);
+      var k = function (i, j, l) { return P['' + i + j + l]; };
+      for (var i = 0; i < 3; i++) for (var j = 0; j < 3 - i; j++) {
+        var l = 2 - i - j;
+        tris.push([k(i + 1, j, l), k(i, j + 1, l), k(i, j, l + 1)]);
+        if (l > 0) tris.push([k(i + 1, j + 1, l - 1), k(i, j + 1, l), k(i + 1, j, l)]);
+      }
+    });
+    var verts = m.verts, dentro = verts.map(function (p) { return p[2] >= -0.2; });
+    tris = tris.filter(function (t) { return dentro[t[0]] && dentro[t[1]] && dentro[t[2]]; });
+    var zc = Math.min.apply(null, tris.map(function (t) { return Math.min(verts[t[0]][2], verts[t[1]][2], verts[t[2]][2]); }));
+    // Letra de cada listón, como en la lista de corte. Cada triángulo, visto desde fuera y en sentido horario
+    // desde su base: base, primer lado, segundo lado.
+    var clase = function (L) { var mejor = 'a', e = 9; for (var c in CUERDAS_3V) { var x = Math.abs(CUERDAS_3V[c] - L); if (x < e) { e = x; mejor = c; } } return mejor; };
+    var LETRAS = { c_d: ['G', 'I', 'H'], c_b: ['F', 'D', 'E'], a_b: ['A', 'C', 'B'] };
+    var letras = tris.map(function (t) {
+      var p = t.map(function (i) { return verts[i]; });
+      var n = cross(sub(p[1], p[0]), sub(p[2], p[0])), cen = add(add(p[0], p[1]), p[2]);
+      var cw = dot(n, cen) > 0 ? [t[0], t[2], t[1]] : t.slice(); // sentido horario visto desde fuera
+      var cl = [0, 1, 2].map(function (q) { var a = verts[cw[q]], b = verts[cw[(q + 1) % 3]]; return clase(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); });
+      var b0 = [0, 1, 2].filter(function (q) { return cl[q] !== cl[(q + 1) % 3] && cl[q] !== cl[(q + 2) % 3]; })[0];
+      var nombres = LETRAS[cl[b0] + '_' + cl[(b0 + 1) % 3]], res = {};
+      [0, 1, 2].forEach(function (q) {
+        var a = cw[(b0 + q) % 3], b = cw[(b0 + q + 1) % 3];
+        res[Math.min(a, b) + '-' + Math.max(a, b)] = nombres[q];
+      });
+      return res;
+    });
+    return { verts: verts, tris: tris, zBase: zc, letras: letras };
+  }
+  var DOMOS = { '3V': domoKruschke3V(), '4V': domoUnitario(4) }, FREC = '3V', U1 = DOMOS[FREC];
+
+
   // Cada triángulo es un marco de 3 listones (sistema GoodKarma). La cara lateral de cada listón
   // queda en el plano que pasa por la arista y el centro del domo, así encaja con el triángulo vecino.
   // Devuelve una lista de triángulos; cada uno con 3 listones de 8 vértices (coordenadas Z arriba, metros, suelo en z = 0).
   function construir(R) {
     var V = U1.verts.map(function (p) { return [p[0] * R, p[1] * R, (p[2] - U1.zBase) * R]; });
     var O = [0, 0, -U1.zBase * R]; // centro de la esfera
-    return U1.tris.map(function (t) {
+    return U1.tris.map(function (t, ti) {
       var P = t.map(function (i) { return V[i]; });
       var planos = [0, 1, 2].map(function (k) { // plano radial de la arista P[k]–P[k+1], normal hacia el interior del triángulo
         var a = P[k], b = P[(k + 1) % 3], c = P[(k + 2) % 3];
@@ -65,6 +118,8 @@
         var pts = [];
         offs.forEach(function (o) { var t0 = -dot(o, kA) / dot(e, kA); pts.push(add(add(a, o), mul(e, t0))); });
         offs.forEach(function (o) { var t1 = -dot(o, kB) / dot(e, kB); pts.push(add(add(b, o), mul(e, t1))); });
+        if (U1.letras) { var ia = t[k], ib = t[(k + 1) % 3]; pts.letra = U1.letras[ti][Math.min(ia, ib) + '-' + Math.max(ia, ib)]; }
+        pts.centro = O;
         return pts;
       });
     });
@@ -185,7 +240,42 @@
     grupoDomo = new THREE.Group();
     grupoDomo.add(new THREE.Mesh(g, matMadera), new THREE.LineSegments(gl, matLineas));
     escena.add(grupoDomo);
+    dibujarLetras(R);
     persona.position.set(R + 1.0, 0, 0.6);
+  }
+
+  // Letras de los listones (A, B, C…) como en la lista de corte; se encienden y apagan con el botón «Letras»
+  var texturas = {}, grupoLetras = null, verLetras = false;
+  function textura(L) {
+    if (texturas[L]) return texturas[L];
+    var c = document.createElement('canvas'); c.width = c.height = 128;
+    var x = c.getContext('2d');
+    x.beginPath(); x.arc(64, 64, 58, 0, 2 * Math.PI); x.fillStyle = '#fffffff0'; x.fill();
+    x.lineWidth = 6; x.strokeStyle = '#1f3b2d'; x.stroke();
+    x.fillStyle = '#1f3b2d'; x.font = '700 78px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(L, 64, 68);
+    texturas[L] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false });
+    return texturas[L];
+  }
+  function dibujarLetras(R) {
+    if (grupoLetras) { escena.remove(grupoLetras); grupoLetras = null; }
+    var hay = !!U1.letras, b = document.getElementById('ver-letras');
+    if (b) b.hidden = !hay;
+    if (!hay) return;
+    grupoLetras = new THREE.Group();
+    var tam = Math.max(0.12, R * 0.045);
+    modelo.forEach(function (tri) {
+      tri.forEach(function (pts) {
+        if (!pts.letra) return;
+        var c = [0, 0, 0]; for (var i = 0; i < 8; i++) c = add(c, mul(pts[i], 1 / 8));
+        var r = unit(sub(c, pts.centro)), hacia = unit(sub(pts[1], pts[0])); // hacia el interior de su triángulo
+        var q = add(add(c, mul(r, PROF / 2 + 0.04)), mul(hacia, tam * 0.55));
+        var sp = new THREE.Sprite(textura(pts.letra));
+        sp.position.set(q[0], q[2], -q[1]); sp.scale.set(tam, tam, 1);
+        grupoLetras.add(sp);
+      });
+    });
+    grupoLetras.visible = verLetras;
+    escena.add(grupoLetras);
   }
 
   function vistaInicial() {
@@ -227,6 +317,11 @@
     document.getElementById('vista-inicial').onclick = vistaInicial;
     var bPersona = document.getElementById('ver-persona');
     bPersona.onclick = function () { persona.visible = !persona.visible; bPersona.setAttribute('aria-pressed', String(persona.visible)); };
+    var bLetras = document.getElementById('ver-letras');
+    bLetras.onclick = function () {
+      verLetras = !verLetras; bLetras.setAttribute('aria-pressed', String(verLetras));
+      if (grupoLetras) grupoLetras.visible = verLetras;
+    };
     var ajustar = function () {
       var w = visor.clientWidth, h = visor.clientHeight;
       renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix();
@@ -234,7 +329,7 @@
     new ResizeObserver(ajustar).observe(visor); ajustar();
     (function bucle() { requestAnimationFrame(bucle); controles.update(); renderer.render(escena, camara); })();
   } else {
-    ['zoom-mas', 'zoom-menos', 'vista-inicial', 'ver-persona'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    ['zoom-mas', 'zoom-menos', 'vista-inicial', 'ver-persona', 'ver-letras'].forEach(function (id) { document.getElementById(id).hidden = true; });
   }
   var $ = function (id) { return document.getElementById(id); }, num = function (v) { return parseFloat(String(v).replace(',', '.')); };
   window.actualizarDomo($('modelo').value, num($('diametro').value), num($('ancho').value), num($('grosor').value));
