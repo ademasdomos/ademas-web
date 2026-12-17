@@ -234,7 +234,7 @@
       var tono = 0.9 + 0.1 * ((i * 37) % 7) / 6; // cada triángulo con un tono un poco distinto
       tri.forEach(function (pts) {
         var Q = pts.map(function (p) { return [p[0], p[2], -p[1]]; });
-        var cc = verLetras && pts.letra && window.COLORES_LISTON && window.COLORES_LISTON[pts.letra] ? rgb(window.COLORES_LISTON[pts.letra]) : [0.84 * tono, 0.66 * tono, 0.44 * tono];
+        var cc = pts.letra && window.COLORES_LISTON && window.COLORES_LISTON[pts.letra] ? rgb(window.COLORES_LISTON[pts.letra]) : [0.84 * tono, 0.66 * tono, 0.44 * tono];
         carasOrientadas(pts).forEach(function (f) {
           [[f[0], f[1], f[2]], [f[0], f[2], f[3]]].forEach(function (t) { t.forEach(function (k) { pos.push(Q[k][0], Q[k][1], Q[k][2]); col.push(cc[0], cc[1], cc[2]); }); });
         });
@@ -329,7 +329,6 @@
     var bLetras = document.getElementById('ver-letras');
     if (bLetras) bLetras.onclick = function () {
       verLetras = !verLetras; bLetras.setAttribute('aria-pressed', String(verLetras));
-      dibujar(D / 2); // con «Letras» los listones se pintan con su color
       if (grupoLetras) grupoLetras.visible = verLetras;
     };
     var ajustar = function () {
