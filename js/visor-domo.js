@@ -327,7 +327,7 @@
     var bPersona = document.getElementById('ver-persona');
     bPersona.onclick = function () { persona.visible = !persona.visible; bPersona.setAttribute('aria-pressed', String(persona.visible)); };
     var bLetras = document.getElementById('ver-letras');
-    bLetras.onclick = function () {
+    if (bLetras) bLetras.onclick = function () {
       verLetras = !verLetras; bLetras.setAttribute('aria-pressed', String(verLetras));
       dibujar(D / 2); // con «Letras» los listones se pintan con su color
       if (grupoLetras) grupoLetras.visible = verLetras;
@@ -339,7 +339,7 @@
     new ResizeObserver(ajustar).observe(visor); ajustar();
     (function bucle() { requestAnimationFrame(bucle); controles.update(); renderer.render(escena, camara); })();
   } else {
-    ['zoom-mas', 'zoom-menos', 'vista-inicial', 'ver-persona', 'ver-letras'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    ['zoom-mas', 'zoom-menos', 'vista-inicial', 'ver-persona', 'ver-letras'].forEach(function (id) { var el = document.getElementById(id); if (el) el.hidden = true; });
   }
   var $ = function (id) { return document.getElementById(id); }, num = function (v) { return parseFloat(String(v).replace(',', '.')); };
   window.actualizarDomo($('modelo').value, num($('diametro').value), num($('ancho').value), num($('grosor').value));
