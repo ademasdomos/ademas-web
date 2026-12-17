@@ -1,4 +1,5 @@
 /* Visor 3D del domo + descarga del modelo (.dae para SketchUp, .obj) */
+var EN = document.documentElement.lang === 'en'; // textos en inglés en en/calculator.html
 (function () {
   var visor = document.getElementById('visor'), aviso = document.getElementById('visor-aviso');
   var PROF = 0.068, GRUESO = 0.032; // listón: ancho hacia dentro del domo × grosor (se cambian desde el formulario)
@@ -142,7 +143,7 @@
 
   // ---------- Descargas ----------
   var D = 6, modelo = construir(3);
-  function nombre(ext) { return 'domo-geodesico-' + FREC.toLowerCase() + '-' + String(D).replace('.', ',') + 'm.' + ext; }
+  function nombre(ext) { return (EN ? 'geodesic-dome-' : 'domo-geodesico-') + FREC.toLowerCase() + '-' + (EN ? String(D) : String(D).replace('.', ',')) + 'm.' + ext; }
   function bajar(texto, archivo, tipo) {
     var url = URL.createObjectURL(new Blob([texto], { type: tipo }));
     var a = document.createElement('a'); a.href = url; a.download = archivo; document.body.appendChild(a); a.click();
@@ -187,7 +188,7 @@
   if (THREE && THREE.OrbitControls) {
     try { renderer = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { renderer = null; }
   }
-  if (!renderer) { aviso.hidden = false; aviso.textContent = 'Tu navegador no puede mostrar el modelo 3D, pero la descarga funciona igual.'; }
+  if (!renderer) { aviso.hidden = false; aviso.textContent = EN ? 'Your browser cannot show the 3D model, but the download still works.' : 'Tu navegador no puede mostrar el modelo 3D, pero la descarga funciona igual.'; }
 
   var escena, camara, controles, grupoDomo, persona, H = 3.56;
   if (renderer) {
@@ -366,7 +367,7 @@
     var escala = diam / D; D = diam; FREC = frec; U1 = DOMOS[frec];
     var R = D / 2; H = R * (1 - U1.zBase);
     modelo = construir(R);
-    document.getElementById('visor-cifras').textContent = 'Domo ' + FREC + ' · Ø ' + D.toLocaleString('es-ES') + ' m · altura ' + H.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' m · persona 1,75 m';
+    document.getElementById('visor-cifras').textContent = EN ? FREC + ' dome · Ø ' + D.toLocaleString('en-GB') + ' m · height ' + H.toLocaleString('en-GB', { maximumFractionDigits: 2 }) + ' m · person 1.75 m' : 'Domo ' + FREC + ' · Ø ' + D.toLocaleString('es-ES') + ' m · altura ' + H.toLocaleString('es-ES', { maximumFractionDigits: 2 }) + ' m · persona 1,75 m';
     document.getElementById('n-triangulos').textContent = U1.tris.length;
     if (!renderer) return;
     dibujar(R);
