@@ -214,42 +214,55 @@ var EN = document.documentElement.lang === 'en'; // textos en inglés en en/calc
     // Klaus (1,75 m) con la camiseta amarilla de Ademas Domos, bailando junto al domo
     persona = new THREE.Group();
     var M = function (c) { return new THREE.MeshLambertMaterial({ color: c }); };
-    var piel = M(0xd9a47c), amarillo = M(0xf2c230), vaquero = M(0x2f4a6d), zapas = M(0xf4f1ea), suela = M(0x3a3a3a), pelo = M(0x5a4030);
-    var lienzo = document.createElement('canvas'); lienzo.width = 256; lienzo.height = 320;
-    var cx = lienzo.getContext('2d'); cx.fillStyle = '#f2c230'; cx.fillRect(0, 0, 256, 320);
-    cx.strokeStyle = '#17291f'; cx.lineWidth = 7; cx.beginPath(); cx.arc(128, 150, 46, Math.PI, 0); cx.lineTo(82, 150); cx.stroke(); // domo
-    cx.beginPath(); cx.moveTo(98, 150); cx.lineTo(113, 112); cx.lineTo(128, 150); cx.lineTo(143, 112); cx.lineTo(158, 150); cx.moveTo(113, 112); cx.lineTo(143, 112); cx.stroke();
-    cx.fillStyle = '#17291f'; cx.textAlign = 'center'; cx.font = 'bold 50px sans-serif'; cx.fillText('ADEMAS', 128, 210); cx.font = 'bold 40px sans-serif'; cx.fillText('DOMOS', 128, 252);
+    var piel = M(0xd9a47c), amarillo = M(0xf2c230), vaquero = M(0x2f4a6d), zapas = M(0xf4f1ea), suela = M(0x3a3a3a);
+    // Logo en el pecho (fondo transparente, va encima de la camiseta)
+    var lienzo = document.createElement('canvas'); lienzo.width = 256; lienzo.height = 256;
+    var cx = lienzo.getContext('2d');
+    cx.strokeStyle = '#17291f'; cx.lineWidth = 7; cx.beginPath(); cx.arc(128, 100, 46, Math.PI, 0); cx.lineTo(82, 100); cx.stroke(); // domo
+    cx.beginPath(); cx.moveTo(98, 100); cx.lineTo(113, 62); cx.lineTo(128, 100); cx.lineTo(143, 62); cx.lineTo(158, 100); cx.moveTo(113, 62); cx.lineTo(143, 62); cx.stroke();
+    cx.fillStyle = '#17291f'; cx.textAlign = 'center'; cx.font = 'bold 50px sans-serif'; cx.fillText('ADEMAS', 128, 160); cx.font = 'bold 40px sans-serif'; cx.fillText('DOMOS', 128, 202);
     var tex = new THREE.CanvasTexture(lienzo); tex.anisotropy = 4;
-    var pecho = new THREE.MeshLambertMaterial({ map: tex });
-    function pieza(w, h, d, x, y, z, mat, padre) { var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.position.set(x, y, z); padre.add(m); return m; }
+    var matLogo = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide });
     function nodo(x, y, z, padre) { var g = new THREE.Group(); g.position.set(x, y, z); padre.add(g); return g; }
+    function malla(geo, mat, padre, x, y, z, sx, sy, sz) { var m = new THREE.Mesh(geo, mat); m.position.set(x || 0, y || 0, z || 0); if (sx) m.scale.set(sx, sy, sz); padre.add(m); return m; }
+    function bola(r, mat, padre, x, y, z, sx, sy, sz) { return malla(new THREE.SphereGeometry(r, 20, 14), mat, padre, x, y, z, sx, sy, sz); }
+    // Tramo redondeado que cuelga de su articulación: cilindro con un poco de cintura
+    function tramo(largo, r1, r2, mat, padre) { return malla(new THREE.CylinderGeometry(r1, r2, largo, 20), mat, padre, 0, -largo / 2, 0); }
     var cuerpo = nodo(0, 0, 0, persona), cadera = nodo(0, 0.94, 0, cuerpo);
-    pieza(0.36, 0.16, 0.21, 0, -0.02, 0, vaquero, cadera);
+    bola(1, vaquero, cadera, 0, -0.01, 0, 0.19, 0.11, 0.12); // pelvis
     var tronco = nodo(0, 0.04, 0, cadera);
-    pieza(0.42, 0.52, 0.23, 0, 0.27, 0, [amarillo, amarillo, amarillo, amarillo, pecho, amarillo], tronco);
-    pieza(0.09, 0.06, 0.09, 0, 0.55, 0, piel, tronco); // cuello
+    var PROF_TRONCO = 0.6;
+    malla(new THREE.CylinderGeometry(0.2, 0.165, 0.5, 28), amarillo, tronco, 0, 0.26, 0, 1, 1, PROF_TRONCO); // camiseta
+    bola(1, amarillo, tronco, 0, 0.5, 0, 0.2, 0.07, 0.2 * PROF_TRONCO); // hombros redondeados
+    malla(new THREE.CylinderGeometry(0.203, 0.18, 0.3, 20, 1, true, -0.62, 1.24), matLogo, tronco, 0, 0.3, 0, 1, 1, PROF_TRONCO); // logo curvado
+    malla(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 16), piel, tronco, 0, 0.56, 0); // cuello
     // Cabeza estilo South Park: la cara recortada de la foto de Klaus, plana y siempre mirando a la cámara
     var cabeza = nodo(0, 0.6, 0, tronco);
     var matCara = new THREE.SpriteMaterial({ color: 0xffffff, transparent: true, alphaTest: 0.1 });
     new THREE.TextureLoader().load(window.CARA_KLAUS || 'img/klaus-cara.png', function (t) { matCara.map = t; matCara.needsUpdate = true; });
     var cara = new THREE.Sprite(matCara); cara.scale.set(0.33, 0.52, 1); cara.position.y = 0.21; cabeza.add(cara);
     var brazos = [-1, 1].map(function (l) {
-      var hombro = nodo(0.26 * l, 0.48, 0, tronco);
-      pieza(0.13, 0.14, 0.14, 0, -0.05, 0, amarillo, hombro); // manga
-      pieza(0.085, 0.28, 0.09, 0, -0.16, 0, piel, hombro);
-      var codo = nodo(0, -0.29, 0, hombro);
-      pieza(0.08, 0.26, 0.08, 0, -0.13, 0, piel, codo);
-      pieza(0.09, 0.09, 0.05, 0, -0.29, 0, piel, codo);
+      var hombro = nodo(0.205 * l, 0.47, 0, tronco);
+      bola(0.068, amarillo, hombro);
+      tramo(0.15, 0.066, 0.058, amarillo, hombro); // manga corta
+      var brazo = nodo(0, -0.13, 0, hombro);
+      tramo(0.17, 0.045, 0.039, piel, brazo);
+      var codo = nodo(0, -0.17, 0, brazo);
+      bola(0.04, piel, codo);
+      tramo(0.25, 0.039, 0.031, piel, codo);
+      bola(1, piel, codo, 0, -0.29, 0, 0.042, 0.06, 0.03); // mano
       return { hombro: hombro, codo: codo, l: l };
     });
     var piernas = [-1, 1].map(function (l) {
-      var muslo = nodo(0.1 * l, 0.94, 0, cuerpo);
-      pieza(0.14, 0.46, 0.15, 0, -0.23, 0, vaquero, muslo);
+      var muslo = nodo(0.095 * l, 0.94, 0, cuerpo);
+      bola(0.085, vaquero, muslo);
+      tramo(0.45, 0.085, 0.064, vaquero, muslo);
       var rodilla = nodo(0, -0.45, 0, muslo);
-      pieza(0.13, 0.42, 0.14, 0, -0.21, 0, vaquero, rodilla);
+      bola(0.065, vaquero, rodilla);
+      tramo(0.42, 0.063, 0.05, vaquero, rodilla);
       var tobillo = nodo(0, -0.42, 0, rodilla);
-      pieza(0.12, 0.06, 0.27, 0, -0.035, 0.05, zapas, tobillo); pieza(0.125, 0.015, 0.275, 0, -0.068, 0.05, suela, tobillo);
+      bola(1, zapas, tobillo, 0, -0.035, 0.045, 0.062, 0.045, 0.14); // zapatilla
+      malla(new THREE.CylinderGeometry(1, 1, 1, 20), suela, tobillo, 0, -0.07, 0.045, 0.064, 0.016, 0.142); // suela
       return { muslo: muslo, rodilla: rodilla, tobillo: tobillo, l: l };
     });
     var bailar = !matchMedia('(prefers-reduced-motion: reduce)').matches, reloj = new THREE.Clock();
