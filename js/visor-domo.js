@@ -95,13 +95,17 @@
   var DOMOS = { '3V': domoKruschke3V(), '4V': domoUnitario(4) }, FREC = '3V', U1 = DOMOS[FREC];
 
 
-  // Cada triángulo es un marco de 3 listones (sistema GoodKarma). La cara lateral de cada listón
+  // Cada triángulo es un marco de 3 listones en molinete (sistema GoodKarma). La cara lateral de cada listón
   // queda en el plano que pasa por la arista y el centro del domo, así encaja con el triángulo vecino.
   // Devuelve una lista de triángulos; cada uno con 3 listones de 8 vértices (coordenadas Z arriba, metros, suelo en z = 0).
   function construir(R) {
     var V = U1.verts.map(function (p) { return [p[0] * R, p[1] * R, (p[2] - U1.zBase) * R]; });
     var O = [0, 0, -U1.zBase * R]; // centro de la esfera
-    return U1.tris.map(function (t, ti) {
+    return U1.tris.map(function (t0, ti) {
+      var P0 = t0.map(function (i) { return V[i]; });
+      // Orden horario visto desde fuera (giro de la unión GoodKarma)
+      var nT = cross(sub(P0[1], P0[0]), sub(P0[2], P0[0])), cT = mul(add(add(P0[0], P0[1]), P0[2]), 1 / 3);
+      var t = dot(nT, sub(cT, O)) > 0 ? [t0[0], t0[2], t0[1]] : t0.slice();
       var P = t.map(function (i) { return V[i]; });
       var planos = [0, 1, 2].map(function (k) { // plano radial de la arista P[k]–P[k+1], normal hacia el interior del triángulo
         var a = P[k], b = P[(k + 1) % 3], c = P[(k + 2) % 3];
@@ -114,10 +118,12 @@
         var mid = mul(add(a, b), 0.5), u = unit(cross(m, e));
         if (dot(u, sub(O, mid)) < 0) u = mul(u, -1);
         var offs = [[0, 0, 0], mul(m, GRUESO), add(mul(m, GRUESO), mul(u, PROF)), mul(u, PROF)];
-        var kA = unit(sub(m, planos[(k + 2) % 3])), kB = unit(sub(m, planos[(k + 1) % 3])); // planos de inglete en cada esquina
+        // Unión GoodKarma en molinete: en el nudo A el listón topa contra la cara interior del listón anterior;
+        // en el nudo B sigue de largo hasta el plano exterior del listón siguiente. Mismos largos que la lista de corte.
+        var mA = planos[(k + 2) % 3], mB = planos[(k + 1) % 3];
         var pts = [];
-        offs.forEach(function (o) { var t0 = -dot(o, kA) / dot(e, kA); pts.push(add(add(a, o), mul(e, t0))); });
-        offs.forEach(function (o) { var t1 = -dot(o, kB) / dot(e, kB); pts.push(add(add(b, o), mul(e, t1))); });
+        offs.forEach(function (o) { var s0 = (GRUESO - dot(o, mA)) / dot(e, mA); pts.push(add(add(a, o), mul(e, s0))); });
+        offs.forEach(function (o) { var s1 = -dot(o, mB) / dot(e, mB); pts.push(add(add(b, o), mul(e, s1))); });
         if (U1.letras) { var ia = t[k], ib = t[(k + 1) % 3]; pts.letra = U1.letras[ti][Math.min(ia, ib) + '-' + Math.max(ia, ib)]; }
         pts.centro = O;
         return pts;
@@ -218,6 +224,8 @@
     var matLineas = new THREE.LineBasicMaterial({ color: 0x5a3c20, transparent: true, opacity: 0.55 });
   }
 
+  // Colores de cada listón: los mismos que en la lista de corte (window.COLORES_LISTON, en calculadora.html)
+  function rgb(hex) { var n = parseInt(hex.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
   function dibujar(R) {
     if (!renderer) return;
     if (grupoDomo) { escena.remove(grupoDomo); grupoDomo.traverse(function (o) { if (o.geometry) o.geometry.dispose(); }); }
@@ -226,8 +234,9 @@
       var tono = 0.9 + 0.1 * ((i * 37) % 7) / 6; // cada triángulo con un tono un poco distinto
       tri.forEach(function (pts) {
         var Q = pts.map(function (p) { return [p[0], p[2], -p[1]]; });
+        var cc = verLetras && pts.letra && window.COLORES_LISTON && window.COLORES_LISTON[pts.letra] ? rgb(window.COLORES_LISTON[pts.letra]) : [0.84 * tono, 0.66 * tono, 0.44 * tono];
         carasOrientadas(pts).forEach(function (f) {
-          [[f[0], f[1], f[2]], [f[0], f[2], f[3]]].forEach(function (t) { t.forEach(function (k) { pos.push(Q[k][0], Q[k][1], Q[k][2]); col.push(0.84 * tono, 0.66 * tono, 0.44 * tono); }); });
+          [[f[0], f[1], f[2]], [f[0], f[2], f[3]]].forEach(function (t) { t.forEach(function (k) { pos.push(Q[k][0], Q[k][1], Q[k][2]); col.push(cc[0], cc[1], cc[2]); }); });
         });
         [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function (l) { lin.push(Q[l[0]][0], Q[l[0]][1], Q[l[0]][2], Q[l[1]][0], Q[l[1]][1], Q[l[1]][2]); });
       });
@@ -251,7 +260,7 @@
     var c = document.createElement('canvas'); c.width = c.height = 128;
     var x = c.getContext('2d');
     x.beginPath(); x.arc(64, 64, 58, 0, 2 * Math.PI); x.fillStyle = '#fffffff0'; x.fill();
-    x.lineWidth = 6; x.strokeStyle = '#1f3b2d'; x.stroke();
+    x.lineWidth = 14; x.strokeStyle = (window.COLORES_LISTON && window.COLORES_LISTON[L]) || '#1f3b2d'; x.stroke();
     x.fillStyle = '#1f3b2d'; x.font = '700 78px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(L, 64, 68);
     texturas[L] = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthWrite: false });
     return texturas[L];
@@ -320,6 +329,7 @@
     var bLetras = document.getElementById('ver-letras');
     bLetras.onclick = function () {
       verLetras = !verLetras; bLetras.setAttribute('aria-pressed', String(verLetras));
+      dibujar(D / 2); // con «Letras» los listones se pintan con su color
       if (grupoLetras) grupoLetras.visible = verLetras;
     };
     var ajustar = function () {

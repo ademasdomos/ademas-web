@@ -19,7 +19,8 @@
 .hoja th{font-size:.82rem;font-weight:400;text-align:left;vertical-align:bottom;padding-bottom:.5rem}
 .hoja th.c{text-align:center}
 .hoja td{padding:.3rem 0;vertical-align:middle}
-.hoja td.tipo{font-weight:700;white-space:nowrap;width:4.2rem}
+.hoja td.tipo{font-weight:700;white-space:nowrap;width:5.4rem}
+.chip{display:inline-block;width:.9em;height:.9em;border-radius:50%;margin-right:.35em;vertical-align:-.05em;border:1px solid #0003;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .hoja td.ang{font-size:.78rem;line-height:1.3;white-space:nowrap;width:4.4rem}
 .hoja td.ang.der{padding-left:.6rem}
 .hoja .barra{position:relative;height:28px;display:block;padding:0;background:none;border:0;color:#000;z-index:auto}
@@ -60,7 +61,7 @@
  .hoja{padding:8mm 7mm 6mm}
  .hoja .sub{margin-bottom:6mm}
  .hoja td{padding:var(--pad,3mm) 0}
- .hoja td.tipo{font-size:calc(var(--bar,13mm) * 0.48);width:24mm}
+ .hoja td.tipo{font-size:calc(var(--bar,13mm) * 0.48);width:30mm}
  .hoja td.ang{font-size:var(--ang,12pt);font-weight:700;width:24mm;color:#000;line-height:1.35}
  .hoja .barra{height:var(--bar,13mm)}
  .hoja .barra span{font-size:calc(var(--bar,13mm) * 0.58);line-height:calc(var(--bar,13mm) - 1mm);font-weight:800}
@@ -111,7 +112,7 @@ main.ancha>p{max-width:68ch}
 <div id="visor-cifras"></div>
 <p id="visor-aviso" hidden></p>
 </div>
-<p class="visor-ayuda">Arrastra para girar el domo. Con la rueda del ratón o con dos dedos te acercas hasta ver cada listón. La persona mide 1,75 m y cada cuadro del suelo es 1 m. Con «Letras» ves qué listón de la lista de corte va en cada sitio.</p>
+<p class="visor-ayuda">Arrastra para girar el domo. Con la rueda del ratón o con dos dedos te acercas hasta ver cada listón. La persona mide 1,75 m y cada cuadro del suelo es 1 m. Con «Letras» ves qué listón de la lista de corte va en cada sitio, con el mismo color que en la lista.</p>
 <div class="descargas">
 <h3>Descarga el modelo 3D</h3>
 <p>Tu domo con sus <span id="n-triangulos">105</span> triángulos de listón, con tu medida de madera y en metros, para seguir trabajando en SketchUp, Blender u otro programa 3D.</p>
@@ -150,6 +151,8 @@ main.ancha>p{max-width:68ch}
 <a class="wa no-imprimir" href="https://wa.me/34689873735?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20calculadora%20de%20domos." target="_blank" rel="noopener" aria-label="Consultar por WhatsApp">WhatsApp</a>
 <script src="js/config.js"></script>
 <script>
+// Color de cada listón del 3V: el mismo en la lista de corte y en el modelo 3D
+window.COLORES_LISTON = { A: '#d62728', B: '#ff7f0e', C: '#e0b800', D: '#2ca02c', E: '#17becf', F: '#1f5fbf', G: '#9467bd', H: '#e377c2', I: '#8c564b' };
 (function () {
   // 3V: Kruschke, 7/12 de esfera. 4V: cuerdas iguales, 1/2 esfera. Unión GoodKarma, giro horario.
   // Geometría de Acidome: largo = k·radio(m) − b·grosor(mm). Las piezas con b2 se miden como Acidome:
@@ -244,7 +247,8 @@ main.ancha>p{max-width:68ch}
       var s = f.s.slice(); if (m.ordenar) s[0] = String.fromCharCode(65 + i);
       var L = f.L;
       var sim = s[5] === s[7] && s[6] === s[8];
-      filas += '<tr><td class="tipo">' + (sim ? '*' : '') + s[0] + ' ' + s[1] + '</td><td class="ang">' + ang(s[5], s[6]) +
+      var color = key === '3V' && window.COLORES_LISTON[s[0]];
+      filas += '<tr><td class="tipo">' + (color ? '<span class="chip" style="background:' + color + '"></span>' : '') + (sim ? '*' : '') + s[0] + ' ' + s[1] + '</td><td class="ang">' + ang(s[5], s[6]) +
         '</td><td>' + barra(L) + '</td><td class="ang der">' + ang(s[7], s[8]) + '</td></tr>';
     });
     $('tbody').innerHTML = filas;
