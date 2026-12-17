@@ -14,7 +14,7 @@
 #estado-calc{font-weight:650;color:#9b2c1f;min-height:1.2em;margin:0}
 .hoja{background:#fff;border:2px solid var(--bosque);border-radius:10px;padding:1.5rem 1.25rem 1.25rem;margin:1.5rem 0;max-width:560px}
 .hoja h2{text-align:center;margin:0}
-.hoja .sub{text-align:center;font-size:.95rem;margin:.2rem 0 1.2rem}
+.hoja .sub{display:block;text-align:center;font-size:.95rem;font-weight:400;margin:.2rem 0 1.2rem;padding:0;color:#000;cursor:auto}
 .hoja table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .hoja th{font-size:.82rem;font-weight:400;text-align:left;vertical-align:bottom;padding-bottom:.5rem}
 .hoja th.c{text-align:center}
@@ -22,9 +22,9 @@
 .hoja td.tipo{font-weight:700;white-space:nowrap;width:4.2rem}
 .hoja td.ang{font-size:.78rem;line-height:1.3;white-space:nowrap;width:4.4rem}
 .hoja td.ang.der{padding-left:.6rem}
-.hoja .barra{position:relative;height:28px}
+.hoja .barra{position:relative;height:28px;display:block;padding:0;background:none;border:0;color:#000;z-index:auto}
 .hoja .barra svg{position:absolute;inset:0;width:100%;height:100%}
-.hoja .barra span{position:relative;display:block;text-align:center;line-height:24px;font-size:.92rem}
+.hoja .barra span{position:relative;display:block;text-align:center;line-height:24px;font-size:1.05rem;font-weight:700;color:#000}
 .hoja .nota{font-size:.82rem;line-height:1.45;margin-top:1rem}
 .hoja .marca{text-align:center;font-weight:700;font-size:.85rem;margin-top:.6rem}
 .tg-card{display:flex;align-items:center;gap:1.4rem;margin:1.5rem 0;padding:1.5rem 1.6rem;border-radius:14px;background:linear-gradient(135deg,#e8f6fd,#d4eefb);border:1px solid #b5e0f6;color:#0f2a3a;text-decoration:none}
@@ -50,7 +50,22 @@
  .no-imprimir,.volver,.wa{display:none!important}
  .texto{max-width:none;padding:0}
  .hoja{border-color:#000;margin:0 auto}
- .hoja .barra svg polygon{stroke:#000}
+ .hoja .barra svg polygon{stroke:#000;stroke-width:2}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .hoja{max-width:none;border-width:2.5px;color:#000}
+ .hoja h2{font-size:22pt}
+ .hoja .sub{font-size:12pt}
+ .hoja,.hoja *{color:#000!important}
+ .hoja th{font-size:10.5pt;color:#000}
+ .hoja{padding:8mm 7mm 6mm}
+ .hoja .sub{margin-bottom:6mm}
+ .hoja td{padding:var(--pad,3mm) 0}
+ .hoja td.tipo{font-size:calc(var(--bar,13mm) * 0.48);width:24mm}
+ .hoja td.ang{font-size:var(--ang,12pt);font-weight:700;width:24mm;color:#000;line-height:1.35}
+ .hoja .barra{height:var(--bar,13mm)}
+ .hoja .barra span{font-size:calc(var(--bar,13mm) * 0.58);line-height:calc(var(--bar,13mm) - 1mm);font-weight:800}
+ .hoja .nota{font-size:11pt;color:#000;margin-top:6mm}
+ .hoja .marca{font-size:11pt}
 }
 </style>
 </head><body><main class="texto">
@@ -145,7 +160,7 @@
   var es = function (v) { return String(v).replace('.', ','); };
   var ang = function (b, p) { return 'B: ' + es(b) + '<br>P: ' + es(p); };
   var barra = function (L) {
-    return '<div class="barra"><svg viewBox="0 0 220 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,2 218,2 208,26 12,26" fill="none" stroke="#777" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>' + L + '</span></div>';
+    return '<div class="barra"><svg viewBox="0 0 220 28" preserveAspectRatio="none" aria-hidden="true"><polygon points="2,2 218,2 208,26 12,26" fill="none" stroke="#333" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><span>' + L + '</span></div>';
   };
 
   // Dibujo del listón: se redibuja con las medidas
@@ -195,6 +210,10 @@
         '</td><td>' + barra(L) + '</td><td class="ang der">' + ang(s[7], s[8]) + '</td></tr>';
     });
     $('tbody').innerHTML = filas;
+    var n = $('tbody').rows.length, alto = (n > 12 ? 167 : 184) / n, bar = Math.min(13, alto - 3.2), hoja = document.querySelector('.hoja');
+    hoja.style.setProperty('--bar', bar.toFixed(1) + 'mm');
+    hoja.style.setProperty('--pad', Math.max(0.5, (alto - bar) / 2 - 0.4).toFixed(1) + 'mm');
+    hoja.style.setProperty('--ang', Math.min(4.2, (alto - 1.2) / 2.75).toFixed(2) + 'mm');
   }
 
   $('modelo').addEventListener('change', function () { $('diametro').value = M[this.value].def; botones(); calcular(); });
