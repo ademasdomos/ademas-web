@@ -147,6 +147,39 @@ main.ancha>p{max-width:68ch}
 </a>
 
 
+<section id="corte" class="corte no-imprimir" hidden>
+<h2>Corte de bigas</h2>
+<p>Cuántas bigas comprar para este domo y cómo cortar cada tira con el menor desperdicio.</p>
+<div class="corte-form">
+<div><span class="corte-et">Largo de la biga</span><div class="rapidos" id="corte-largos"><button type="button" data-v="4800">480 cm</button><button type="button" data-v="4200">420 cm</button><button type="button" data-v="otro">Otro</button></div></div>
+<label id="corte-otro-l" hidden>Largo (mm)<input id="corte-otro" type="number" inputmode="numeric" value="4000" min="1000" max="8000"></label>
+<label>Tiras por biga<input id="corte-tiras" type="number" inputmode="numeric" value="3" min="1" max="8"></label>
+<label>Corte de sierra (mm)<input id="corte-sierra" type="number" inputmode="decimal" value="3" min="0" max="10" step="0.5"></label>
+<label>Saneado por tira (mm)<input id="corte-saneado" type="number" inputmode="numeric" value="20" min="0" max="200"></label>
+</div>
+<div class="corte-cifras"><div><b id="corte-bigas">–</b><span>bigas</span></div><div><b id="corte-ntiras">–</b><span>tiras</span></div><div><b id="corte-desp">–</b><span>desperdicio</span></div></div>
+<p id="corte-comp"></p>
+<div id="corte-plan" class="corte-plan"></div>
+<p class="corte-nota">Cada barra es una tira; el número dice cuántas tiras se cortan igual. Lo gris es lo que sobra.</p>
+</section>
+<style>
+.corte [hidden],.corte[hidden]{display:none!important}
+.corte{margin:2.5rem 0;padding:1.5rem;background:#fff;border:1px solid var(--piedra);border-radius:10px}
+.corte-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:1rem;margin:1rem 0}
+.corte-form label,.corte-et{display:grid;gap:.3rem;font-weight:650;font-size:.95rem}
+.corte-cifras{display:flex;flex-wrap:wrap;gap:2rem;margin:.5rem 0}
+.corte-cifras div{display:grid}.corte-cifras b{font:700 3rem/1 Bricolage,sans-serif}.corte-cifras div:first-child b{color:var(--madera)}
+.corte-cifras span{font-size:.9rem;color:var(--madera)}
+.corte-plan{display:grid;gap:.6rem;margin-top:1rem}
+.corte-fila{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:.6rem;align-items:center}
+.corte-fila>b{text-align:right}
+.corte-barra{display:flex;height:42px;border-radius:5px;overflow:hidden;background:#efe9df;border:1px solid var(--piedra)}
+.corte-pz{display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(#efd3a2,#dcae6a);border-right:2px solid #fff;font-size:.8rem;font-weight:650;line-height:1.05;overflow:hidden;white-space:nowrap}
+.corte-pz i{font-style:normal;font-weight:400;font-size:.7rem}
+.corte-sob{flex:1;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--madera);white-space:nowrap;overflow:hidden}
+.corte-nota{font-size:.85rem;color:var(--madera);margin-top:.75rem}
+</style>
+
 <h2 class="no-imprimir">¿Necesitas más?</h2>
 <p class="no-imprimir">Si quieres el domo con las piezas ya cortadas y marcadas, mira nuestros <a href="kits.html">kits de autoconstrucción</a>. Para aprender a montarlo con nosotros, mira los <a href="index.html#cursos">cursos</a>, o <a href="organiza-un-curso.html">organiza un curso en tu terreno</a>. Y si quieres los planos completos con instrucciones, tienes los <a href="planos.html">planos en PDF</a>.</p>
 <p class="no-imprimir">¿Dudas con tu lista de corte o con tu proyecto? Pregunta en nuestro <a href="https://t.me/ademasdomosacademia" target="_blank" rel="noopener">grupo de Telegram</a> o escríbenos por <a href="https://wa.me/34689873735?text=Hola%2C%20tengo%20una%20duda%20sobre%20la%20calculadora%20de%20domos." target="_blank" rel="noopener">WhatsApp (+34 689 873 735)</a> o a <a href="mailto:ademasdomos@gmail.com">ademasdomos@gmail.com</a>.</p>
@@ -246,15 +279,19 @@ window.COLORES_LISTON = { A: '#d62728', B: '#ff7f0e', C: '#e0b800', D: '#2ca02c'
     var R = D / 2, filas = '';
     var filasD = m.d.map(function (s) { return { s: s, v: s[2] * R - s[3] * t, L: largo(s, R, t) }; });
     if (m.ordenar) filasD.sort(function (x, y) { return y.v - x.v; });
+    var piezas = [];
     filasD.forEach(function (f, i) {
       var s = f.s.slice(); if (m.ordenar) s[0] = String.fromCharCode(65 + i);
       var L = f.L;
+      piezas.push({ id: s[0], n: s[1], L: L });
       var sim = s[5] === s[7] && s[6] === s[8];
       var color = key === '3V' && window.COLORES_LISTON[s[0]];
       filas += '<tr><td class="tipo">' + (color ? '<span class="chip" style="background:' + color + '"></span>' : '') + (sim ? '*' : '') + s[0] + ' ' + s[1] + '</td><td class="ang">' + ang(s[5], s[6]) +
         '</td><td>' + barra(L) + '</td><td class="ang der">' + ang(s[7], s[8]) + '</td></tr>';
     });
     $('tbody').innerHTML = filas;
+    window.piezasCorte = piezas;
+    if (window.actualizarCorte) window.actualizarCorte();
     if (window.actualizarDomo) window.actualizarDomo(key, D, w, t);
     var n = $('tbody').rows.length, alto = (n > 12 ? 167 : 184) / n, bar = Math.min(13, alto - 3.2), hoja = document.querySelector('.hoja');
     hoja.style.setProperty('--bar', bar.toFixed(1) + 'mm');
@@ -266,6 +303,69 @@ window.COLORES_LISTON = { A: '#d62728', B: '#ff7f0e', C: '#e0b800', D: '#2ca02c'
   ['diametro', 'ancho', 'grosor'].forEach(function (id) { $(id).addEventListener('input', calcular); });
   $('calc').addEventListener('submit', function (e) { e.preventDefault(); calcular(); });
   botones(); calcular();
+})();
+</script>
+<script>
+// Corte de bigas: oculto. Solo aparece con ?corte en la dirección (calculadora.html?corte).
+(function () {
+  if (!/[?&]corte\b/.test(location.search)) return;
+  var $ = function (id) { return document.getElementById(id); };
+  $('corte').hidden = false;
+  var largo = '4800';
+  function plan(items, util, kerf) {
+    var t = items.slice().sort(function (a, b) { return b.L - a.L; }), pats = [];
+    (function rec(i, cur, used) {
+      if (cur.length) pats.push({ c: cur.slice(), u: used });
+      for (var j = i; j < t.length; j++) { var w = t[j].L + kerf; if (used + w <= util) { cur.push(j); rec(j, cur, used + w); cur.pop(); } }
+    })(0, [], 0);
+    pats.sort(function (a, b) { return b.u - a.u; });
+    function run(rand) {
+      var need = t.map(function (x) { return x.n; }), out = [], tiras = 0, guard = 0;
+      while (need.some(function (v) { return v > 0; }) && guard++ < 2000) {
+        var ok = [];
+        for (var q = 0; q < pats.length; q++) {
+          var p = pats[q], cnt = {}, fit = true;
+          for (var z = 0; z < p.c.length; z++) { var j = p.c[z]; cnt[j] = (cnt[j] || 0) + 1; if (cnt[j] > need[j]) { fit = false; break; } }
+          if (fit) { ok.push(p); if (!rand || ok.length >= 3) break; }
+        }
+        if (!ok.length) break;
+        var best = rand ? ok[Math.floor(Math.random() * ok.length)] : ok[0], c2 = {};
+        best.c.forEach(function (j) { c2[j] = (c2[j] || 0) + 1; });
+        var k = Infinity; for (var j2 in c2) k = Math.min(k, Math.floor(need[j2] / c2[j2]));
+        if (rand && k > 1 && Math.random() < 0.3) k = 1 + Math.floor(Math.random() * k);
+        for (var j3 in c2) need[j3] -= c2[j3] * k;
+        tiras += k; out.push({ c: best.c.map(function (j) { return t[j]; }), u: best.u, k: k });
+      }
+      return { out: out, tiras: tiras };
+    }
+    var mejor = run(false), t0 = performance.now();
+    while (performance.now() - t0 < 300) { var r = run(true); if (r.tiras < mejor.tiras) mejor = r; }
+    var m = {}, lista = [];
+    mejor.out.forEach(function (x) { var key = x.c.map(function (i) { return i.id; }).join(); if (m[key]) m[key].k += x.k; else { m[key] = { c: x.c, u: x.u, k: x.k }; lista.push(m[key]); } });
+    return lista.sort(function (a, b) { return b.u - a.u; });
+  }
+  function calc(L, items, tiras, kerf, san) {
+    var p = plan(items, L - san, kerf), n = 0, neto = 0;
+    p.forEach(function (x) { n += x.k; }); items.forEach(function (x) { neto += x.n * x.L; });
+    return { p: p, tiras: n, bigas: Math.ceil(n / tiras), desp: 1 - neto / (n * L) };
+  }
+  window.actualizarCorte = function () {
+    var items = window.piezasCorte; if (!items) return;
+    var tir = Math.max(1, +$('corte-tiras').value || 3), kerf = +$('corte-sierra').value || 0, san = +$('corte-saneado').value || 0;
+    var L = largo === 'otro' ? (+$('corte-otro').value || 4000) : +largo;
+    $('corte-otro-l').hidden = largo !== 'otro';
+    $('corte-largos').querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === largo)); });
+    if (items.some(function (x) { return x.L + kerf > L - san; })) { $('corte-plan').innerHTML = '<p>Hay listones más largos que la tira. Usa bigas más largas.</p>'; return; }
+    var r = calc(L, items, tir, kerf, san);
+    $('corte-bigas').textContent = r.bigas; $('corte-ntiras').textContent = r.tiras; $('corte-desp').textContent = Math.round(r.desp * 100) + ' %';
+    $('corte-comp').textContent = [4800, 4200].filter(function (v) { return v !== L; }).map(function (v) { var o = calc(v, items, tir, kerf, san); return 'Con bigas de ' + v / 10 + ' cm: ' + o.bigas + ' bigas (' + Math.round(o.desp * 100) + ' % de desperdicio).'; }).join(' ');
+    $('corte-plan').innerHTML = r.p.map(function (x) {
+      return '<div class="corte-fila"><b>' + x.k + '×</b><div class="corte-barra">' + x.c.map(function (it) { return '<div class="corte-pz" style="width:' + ((it.L + kerf) / L * 100) + '%">' + it.id + '<i>' + it.L + '</i></div>'; }).join('') + '<div class="corte-sob">sobra ' + (L - x.u) + ' mm</div></div></div>';
+    }).join('');
+  };
+  $('corte-largos').querySelectorAll('button').forEach(function (b) { b.addEventListener('click', function () { largo = b.dataset.v; window.actualizarCorte(); }); });
+  ['corte-tiras', 'corte-sierra', 'corte-saneado', 'corte-otro'].forEach(function (id) { $(id).addEventListener('input', window.actualizarCorte); });
+  window.actualizarCorte();
 })();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
