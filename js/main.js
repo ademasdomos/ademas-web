@@ -12,7 +12,7 @@ $$('[data-modelo]').forEach(a => a.addEventListener('click', () => $('[name=Mode
 $$('[data-tipo]').forEach(a => a.addEventListener('click', () => $('[name=Tipo]').value = a.dataset.tipo));
 $$('[data-dato]').forEach(e => { if (c[e.dataset.dato]) e.textContent = c[e.dataset.dato]; else e.closest('p').hidden = true; });
 $$('[data-red]').forEach(a => { const u = c[a.dataset.red]; if (u) { a.href = u; if (a.textContent.includes('[TODO]')) a.textContent = a.textContent.replace(' [TODO]', ''); } else a.hidden = true; });
-if (c.whatsapp) $('.wa').href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(t('Hola, tengo una duda sobre vuestros domos.', 'Hi, I have a question about your domes.'));
+if (c.whatsapp) $('.wa').href = 'https://wa.me/' + c.whatsapp + '?text=' + encodeURIComponent(t('Hola, vengo de vuestra web ademas.es 😊', 'Hi, I found you on your website ademas.es 😊'));
 $('#form').addEventListener('submit', e => {
   e.preventDefault();
   const texto = t('Hola, quiero un presupuesto.', 'Hi, I would like a quote.') + '\n' + [...new FormData(e.target)].map(([k, v]) => k + ': ' + v).join('\n');
