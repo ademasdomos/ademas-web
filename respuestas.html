@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Respuestas rápidas</title>
+<style>
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:16px;background:#f4f1ea;color:#222}
+  h1{font-size:20px;margin:4px 0 16px}
+  .card{background:#fff;border-radius:14px;padding:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+  .card h2{font-size:16px;margin:0 0 6px}
+  .card p{font-size:13px;color:#666;margin:0 0 10px;white-space:pre-wrap}
+  button{width:100%;font-size:18px;font-weight:600;padding:16px;border:0;border-radius:12px;background:#2f5d3a;color:#fff}
+  button.ok{background:#1b8a3a}
+  details summary{font-size:13px;color:#2f5d3a;margin-bottom:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<h1>Respuestas rápidas · Ademas Domos</h1>
+<div id="list"></div>
+<script>
+const R = [
+  {t:"General (Instagram / WhatsApp)", d:"La de siempre: condiciones, lista de espera, Telegram y guía.",
+   m:`¡Hola! 😊 Muchas gracias por escribir.
+
+¿Quieres acoger un curso en tu terreno? Aquí tienes las condiciones: https://ademas.es/condiciones-curso
+
+¿Te gustaría aprender a construir tu propio domo? Apúntate a la lista de espera de nuestros próximos cursos y te avisamos los primeros cuando abramos fechas: ademas.es/curso
+
+👉 Únete a la Academia en Telegram: t.me/ademasdomosacademia
+👉 Guía rápida gratis para construir tu domo: ademas.es/#guia
+
+¡Un abrazo!`},
+  {t:"Fuera de España (Latinoamérica…)", d:"Curso online + lista de espera + Telegram.",
+   m:`¡Hola! 😊 Estamos en Andalucía, España, pero estamos preparando un curso online para aprender a construir tu domo desde cualquier parte del mundo. Apúntate y te avisamos los primeros: ademas.es/curso
+
+👉 Únete también a nuestra Academia en Telegram para planos, dudas y novedades: t.me/ademasdomosacademia
+
+¡Un abrazo!`},
+  {t:"Anfitrión lejos (norte de España…)", d:"Para quien quiere acoger pero está lejos.",
+   m:`¡Muchas gracias! Suena genial. Ahora mismo estamos centrados en cursos en Andalucía, pero me guardo tu contacto por si organizamos algo por tu zona. Mientras tanto, apúntate a la lista de espera y te avisamos los primeros: ademas.es/curso
+
+¡Un abrazo!`}
+];
+const list=document.getElementById('list');
+R.forEach(r=>{
+  const c=document.createElement('div');c.className='card';
+  c.innerHTML=`<h2></h2><details><summary>Ver texto</summary><p></p></details>`;
+  c.querySelector('h2').textContent=r.t;
+  c.querySelector('p').textContent=r.m;
+  const b=document.createElement('button');b.textContent='Copiar';
+  b.onclick=async()=>{
+    let ok=false;
+    try{await navigator.clipboard.writeText(r.m);ok=true;}catch(e){}
+    if(!ok){const ta=document.createElement('textarea');ta.value=r.m;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy');}catch(e){}ta.remove();}
+    b.textContent=ok?'¡Copiado! Pega en Instagram':'No se pudo copiar';b.classList.toggle('ok',ok);
+    setTimeout(()=>{b.textContent='Copiar';b.classList.remove('ok');},2500);
+  };
+  c.insertBefore(b,c.querySelector('details'));
+  list.appendChild(c);
+});
+</script>
+</body>
+</html>
