@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apúntate a las novedades de Ademas Domos</title>
+<meta name="description" content="Guía rápida gratis, cursos presenciales en España, curso online y planos de domos geodésicos de madera. Elige lo que te interesa y te avisamos los primeros.">
+<meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:title" content="Apúntate a las novedades de Ademas Domos"><meta property="og:description" content="Guía rápida gratis, cursos presenciales, curso online y planos. Elige lo que te interesa y te avisamos los primeros."><meta property="og:url" content="https://ademas.es/apuntate"><meta property="og:image" content="https://ademas.es/img/og-curso-domo-estructura.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ademas.es/apuntate">
+<link rel="icon" href="img/favicon.svg">
+<link rel="stylesheet" href="css/estilos.css">
+<style>
+  .ins{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--arena)}
+  .ins-card{background:#fff;border-radius:14px;padding:1.75rem 1.25rem;max-width:560px;width:100%;box-shadow:0 10px 30px #17291f22}
+  .ins-foto{display:block;width:100%;aspect-ratio:2/1;border-radius:10px;margin-bottom:1rem}
+  .ins-card h1{font-size:clamp(1.6rem,5vw,2.1rem);margin-bottom:.6rem}
+  .ins-card>p{margin-bottom:1.1rem}
+  .ins form{grid-template-columns:1fr;max-width:none}
+  .ins input:not([type=checkbox]):not([type=radio]){width:100%}
+  .intereses{border:0;padding:0;margin:0;display:grid;gap:.55rem}
+  .intereses legend{font-weight:650;margin-bottom:.4rem}
+  .intereses .check{padding:.6rem .75rem;border:1px solid var(--piedra);border-radius:10px;cursor:pointer}
+  .intereses .check:has(input:checked){border-color:var(--bosque);background:var(--blanco)}
+  .intereses .check small{display:block;color:#17291fb3;font-size:.85rem}
+  .intereses .todo{border-style:dashed;font-weight:650}
+  .ins .btn{width:100%}
+  #estado{font-weight:650;margin:0}
+  .ins-volver{display:block;text-align:center;margin-top:1rem}
+</style>
+</head>
+<body>
+<main class="ins">
+<div class="ins-card">
+<img class="ins-foto" src="img/curso-domo-geodesico-grupo-alumnos.jpg" alt="Grupo de alumnos montando la estructura de madera de un domo geodésico" width="1420" height="798">
+<h1>Apúntate a las novedades</h1>
+<p>Elige lo que te interesa y te escribimos solo sobre eso. Puedes darte de baja cuando quieras.</p>
+<form id="form-ins" novalidate>
+<label>Nombre<input name="nombre" autocomplete="given-name" required></label>
+<label>Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+<fieldset class="intereses">
+<legend>¿Qué te interesa?</legend>
+<label class="check todo"><input type="checkbox" id="todo"><span>Marcar todo</span></label>
+<label class="check"><input type="checkbox" name="interes" value="guia" checked><span>Quiero la Guía rápida gratis (PDF)<small>16 páginas con los tamaños, el sistema GoodKarma y lo que conviene preparar.</small></span></label>
+<label class="check"><input type="checkbox" name="interes" value="presencial"><span>Me interesa participar en cursos presenciales en España<small>Cursos prácticos de fin de semana montando la estructura de un domo.</small></span></label>
+<label class="check"><input type="checkbox" name="interes" value="online"><span>Me interesa el curso online<small>Para aprender a construir un domo geodésico desde cualquier parte del mundo.</small></span></label>
+<label class="check"><input type="checkbox" name="interes" value="planos"><span>Me interesan los planos de autoconstrucción<small>Planos en PDF con lista de corte, medidas e instrucciones de montaje.</small></span></label>
+</fieldset>
+<fieldset class="idioma"><legend>Idioma / Language</legend><label class="check"><input type="radio" name="idioma" value="es" checked><span>Español</span></label><label class="check"><input type="radio" name="idioma" value="en"><span>English</span></label></fieldset>
+<label class="check"><input type="checkbox" id="acepto"><span>He leído la <a href="privacidad.html">política de privacidad</a> y quiero recibir los correos de Ademas Domos sobre lo que he marcado.</span></label>
+<button class="btn" type="submit">Apúntame</button>
+<p id="estado" role="status"></p>
+</form>
+<a class="ins-volver" href="index.html">Volver a la web</a>
+</div>
+</main>
+<script src="js/config.js"></script>
+<script>
+(function(){
+  var c = window.AD || {};
+  var f = document.getElementById('form-ins'), est = document.getElementById('estado'), todo = document.getElementById('todo');
+  var cajas = [].slice.call(f.querySelectorAll('input[name=interes]'));
+  // ?i=presencial,planos marca opciones desde un enlace (por ejemplo, desde Instagram)
+  try {
+    var pre = new URLSearchParams(location.search).get('i');
+    if (pre) { var l = pre.split(','); cajas.forEach(function(x){ x.checked = l.indexOf(x.value) > -1 || l.indexOf('todo') > -1; }); }
+  } catch(e){}
+  function sync(){ todo.checked = cajas.every(function(x){ return x.checked; }); }
+  todo.addEventListener('change', function(){ cajas.forEach(function(x){ x.checked = todo.checked; }); });
+  cajas.forEach(function(x){ x.addEventListener('change', sync); }); sync();
+
+  function enviar(url, nombre, email, locale){
+    var d = new FormData();
+    if (nombre) d.append('FIRSTNAME', nombre);
+    d.append('EMAIL', email); d.append('email_address_check', ''); d.append('locale', locale); d.append('html_type', 'simple');
+    return fetch(url + '?isAjax=1', { method: 'POST', body: d })
+      .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return r.ok && j.success !== false; }); })
+      .catch(function(){ return fetch(url, { method: 'POST', body: d, mode: 'no-cors' }).then(function(){ return true; }); });
+  }
+
+  f.addEventListener('submit', function(e){
+    e.preventDefault();
+    var d = new FormData(f), nombre = (d.get('nombre')||'').trim(), email = (d.get('email')||'').trim();
+    var en = d.get('idioma') === 'en', locale = en ? 'en' : 'es';
+    var elegidos = d.getAll('interes');
+    if (!nombre || !/^\S+@\S+\.\S+$/.test(email)) { est.textContent = 'Escribe tu nombre y un correo válido.'; return; }
+    if (!elegidos.length) { est.textContent = 'Marca al menos una opción.'; return; }
+    if (!document.getElementById('acepto').checked) { est.textContent = 'Acepta la política de privacidad para continuar.'; return; }
+    // Cada opción va a su lista de Brevo. Presencial y online comparten la lista de cursos.
+    var destinos = [];
+    if (elegidos.indexOf('guia') > -1) destinos.push([en ? c.brevoFormEn : c.brevoForm, nombre]);
+    if (elegidos.indexOf('presencial') > -1 || elegidos.indexOf('online') > -1) destinos.push([c.brevoCursos, '']);
+    if (elegidos.indexOf('planos') > -1) destinos.push([c.brevoPlanos, '']);
+    destinos = destinos.filter(function(x){ return x[0]; });
+    if (!destinos.length) { est.textContent = 'La inscripción aún no está activada.'; return; }
+    var btn = f.querySelector('button'); btn.disabled = true; est.textContent = 'Enviando…';
+    Promise.all(destinos.map(function(x){ return enviar(x[0], x[1], email, locale); })).then(function(res){
+      if (res.indexOf(false) > -1) throw new Error('brevo');
+      f.reset(); sync();
+      est.textContent = elegidos.indexOf('guia') > -1 ? '¡Listo! Revisa tu correo: te acabamos de enviar la guía.' : '¡Listo! Ya estás en la lista. Te avisamos los primeros.';
+    }).catch(function(){
+      est.textContent = 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.';
+    }).then(function(){ btn.disabled = false; });
+  });
+})();
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e4246bfbdf1444cf8b6fd18b1604be2a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
