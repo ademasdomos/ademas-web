@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Desistir de una compra | Ademas Domos</title>
+<meta name="description" content="Formulario para desistir de una compra.">
+<link rel="icon" href="img/favicon.svg">
+<link rel="stylesheet" href="css/estilos.css">
+</head><body><main class="texto">
+<p class="volver"><a href="condiciones-venta.html">Ver condiciones de venta</a></p>
+<h1>Desistir del contrato</h1>
+<p style="margin-bottom:1.5rem">Rellena estos datos y confirma. Se abre tu correo con el mensaje listo: pulsa enviar y te respondemos con el acuse de recibo.</p>
+<form id="des">
+<label class="ancho">Nombre y apellidos<input name="Nombre" autocomplete="name" required></label>
+<label class="ancho">Correo que usaste al pagar<input name="Correo" type="email" autocomplete="email" required></label>
+<label class="ancho">¿Qué compraste y cuándo?<input name="Compra" required></label>
+<button class="btn ancho" type="submit">Confirmar desistimiento</button>
+<p id="estado" class="ancho" role="status"></p>
+</form>
+<p style="margin-top:1.5rem">Si no se abre tu correo, escríbenos a <a href="mailto:ademasdomos@gmail.com">ademasdomos@gmail.com</a>.</p>
+</main><script src="js/config.js"></script>
+<script>
+document.getElementById('des').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var t = 'Os comunico que desisto de mi contrato de compra.\n' + Array.from(new FormData(e.target)).map(function (x) { return x[0] + ': ' + x[1]; }).join('\n') + '\nFecha: ' + new Date().toLocaleDateString('es-ES');
+  document.getElementById('estado').textContent = 'Pulsa enviar en tu correo. El desistimiento no se envía hasta entonces.';
+  location.href = 'mailto:' + AD.email + '?subject=' + encodeURIComponent('Desistimiento de compra') + '&body=' + encodeURIComponent(t);
+});
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e4246bfbdf1444cf8b6fd18b1604be2a"}'></script><!-- End Cloudflare Web Analytics --></body></html>

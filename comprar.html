@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Comprar cursos, planos y conectores | Ademas Domos</title>
+<meta name="description" content="Reserva tu plaza en un curso, o compra planos y conectores para tu domo geodésico. Pago seguro con tarjeta o Bizum.">
+<link rel="icon" href="img/favicon.svg">
+<link rel="stylesheet" href="css/estilos.css">
+<style>
+  .compra{max-width:1000px;margin:auto;padding:2.5rem 16px 6rem}
+  .compra h1{font-size:clamp(1.9rem,5vw,3rem);margin:1rem 0 .75rem}
+  .compra>p{max-width:60ch;margin-bottom:1.5rem}
+  .prods{display:grid;gap:1.25rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+  .prod{display:flex;flex-direction:column;background:#fff;border:1px solid var(--piedra);border-radius:12px;overflow:hidden}
+  .prod img{width:100%;aspect-ratio:16/9}
+  .prod>div{display:flex;flex-direction:column;flex:1;padding:1.1rem}
+  .prod h2{font-size:1.35rem;margin-bottom:.4rem}
+  .prod p{margin-bottom:.8rem}
+  .prod .precio{font-weight:700;font-size:1.2rem}.prod .precio small{font-weight:400;font-size:.85rem}
+  .bots{display:grid;gap:.6rem;margin-top:auto}
+  .bots small{display:block;font-weight:400;font-size:.85rem}
+  .seguro{margin-top:2rem;padding:1.1rem;border-radius:12px;background:var(--arena)}
+</style>
+</head>
+<body>
+<main class="compra">
+<p><a href="index.html">Volver a la web</a></p>
+<h1>Cursos, planos y conectores</h1>
+<p>Paga con tarjeta o Bizum en la página segura de Stripe. Recibirás la confirmación por correo.</p>
+<div class="prods">
+<article class="prod"><img src="img/curso-domo-geodesico-grupo-alumnos.jpg" alt="Grupo de alumnos en un curso de domos" width="1420" height="798"><div><h2>Curso presencial</h2><p>Un fin de semana montando entre todos la estructura de madera de un domo.</p><p class="precio">175 € <small>por persona, IVA incluido</small></p><div class="bots" data-pago="cursos"></div></div></article>
+<article class="prod"><img src="img/curso-domo-corte-piezas-madera.jpg" alt="Corte de piezas de madera para un domo" width="1200" height="675" loading="lazy"><div><h2>Curso online</h2><p>Aprende a construir un domo desde cualquier parte del mundo.</p><div class="bots" data-pago="cursoOnline"></div></div></article>
+<article class="prod"><img src="img/conector-domestar-detalle.jpg" alt="Conector metálico DOMESTAR de cinco brazos" width="1000" height="563" loading="lazy"><div><h2>Conectores DOMESTAR</h2><p>Kits de acero galvanizado. Solo los conectores, sin madera.</p><div class="bots" data-pago="conectores"></div></div></article>
+<article class="prod"><img src="img/planos-domo-geodesico-pdf-2.jpg" alt="Ejemplo de los planos en PDF" width="1600" height="1200" loading="lazy"><div><h2>Planos en PDF</h2><p>Lista de corte e instrucciones de montaje para tu tamaño de domo.</p><div class="bots" data-pago="planos"></div></div></article>
+<article class="prod" id="anfitriones"><img src="img/curso-domo-estructura-terminada.jpg" alt="Estructura de madera de un domo terminada en un curso" width="1200" height="675" loading="lazy"><div><h2>Señal para anfitriones</h2><p>Reserva el fin de semana de un curso en tu terreno, cuando ya hayamos acordado la fecha. Se descuenta de la madera. <a href="condiciones-curso.html">Ver condiciones</a></p><p class="precio">200 €</p><div class="bots" data-pago="senal"></div></div></article>
+</div>
+<div class="seguro"><strong>Pago seguro.</strong> Los datos de tu tarjeta los introduces en Stripe: nosotros no los vemos ni los guardamos. Lee las <a href="condiciones-venta.html">condiciones de venta</a> antes de comprar. ¿Quieres cancelar una compra? <a href="desistimiento.html">Desistir del contrato aquí</a>.</div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/pagos.js"></script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e4246bfbdf1444cf8b6fd18b1604be2a"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
