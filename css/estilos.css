@@ -9,7 +9,7 @@ h1{font-size:clamp(2.1rem,5vw,3.9rem);font-weight:700}h2{font-size:clamp(1.8rem,
 a{color:inherit}:focus-visible{outline:3px solid var(--ambar);outline-offset:3px}
 .saltar{position:absolute;left:-999px}.saltar:focus{left:1rem;top:1rem;z-index:20;background:#fff;padding:.5rem}
 
-.marca{display:flex;align-items:center;gap:.5rem;font:750 1.05rem Bricolage,sans-serif;text-decoration:none;margin-right:auto;white-space:nowrap}
+.marca{display:flex;align-items:center;gap:.65rem;font:750 1.2rem Bricolage,sans-serif;text-decoration:none;margin-right:auto;white-space:nowrap}
 
 nav.abierto{display:grid}nav a{text-decoration:none;padding:.5rem 0}
 
@@ -111,7 +111,7 @@ nav a,.sub{padding:.3rem 0}.marca{margin-right:0}
 /* Pantallas muy estrechas */
 @media(max-width:420px){
 .barra{gap:.6rem}
-.marca{font-size:.95rem;gap:.35rem}.marca img{width:36px;height:36px}
+.marca{font-size:.95rem;gap:.35rem}.marca img{width:57px;height:36px}
 .barra .redes{display:none}
 .menu{padding:.3rem .6rem}
 .hero h1{font-size:clamp(2rem,12.5vw,3.25rem)}
@@ -198,3 +198,5 @@ nav a,.sub{padding:.3rem 0}.marca{margin-right:0}
 .tienda-cuerpo p{margin:0;font-size:.92rem;line-height:1.45}
 .tienda-nota{font-size:.8rem!important;opacity:.75}
 .tienda-cuerpo .btn{margin-top:auto;padding:.5rem 1rem;font-size:.95rem}
+
+@media(max-width:360px){.barra{gap:.4rem}.marca{font-size:.85rem}.marca img{width:40px;height:25px}}
