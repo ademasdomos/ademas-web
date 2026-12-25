@@ -25,7 +25,7 @@ $('#form').addEventListener('submit', e => {
   location.href = url;
 });
 if ($('#ver-planos')) $('#ver-planos').onclick = () => $('#aviso-planos').textContent = t('Viene próximamente. Estamos preparando los planos.', 'Coming soon. We are preparing the plans.');
-$$('#form-guia, [data-guia]').forEach(fg => fg.addEventListener('submit', async e => {
+$$('#form-guia').forEach(fg => fg.addEventListener('submit', async e => {
   e.preventDefault();
   const est = fg.querySelector('[role=status]'), btn = fg.querySelector('button'), d = new FormData(fg);
   const en = d.get('idioma') === 'en', url = en ? c.brevoFormEn : c.brevoForm;
@@ -49,3 +49,37 @@ $$('#form-guia, [data-guia]').forEach(fg => fg.addEventListener('submit', async 
   } catch (err) { est.textContent = en ? 'Something went wrong. Please try again or message us on WhatsApp.' : 'No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.'; }
   btn.disabled = false;
 }));
+// Boletín de la portada: cada casilla marcada se envía a su lista de Brevo (data-lista = clave de config.js)
+$$('[data-boletin]').forEach(fb => {
+  const est = fb.querySelector('[role=status]'), btn = fb.querySelector('button'), nombre = fb.nombre, guia = fb.querySelector('[value=guia]');
+  fb.querySelectorAll('[data-lista]').forEach(x => x.closest('label').hidden = !c[x.dataset.lista]);
+  // El nombre solo lo usa el formulario de la guía
+  const verNombre = () => nombre.hidden = !guia.checked;
+  guia.addEventListener('change', verNombre); verNombre();
+  const enviar = async (url, conNombre) => {
+    const d = new FormData();
+    if (conNombre) d.append('FIRSTNAME', nombre.value.trim());
+    d.append('EMAIL', fb.email.value.trim()); d.append('email_address_check', ''); d.append('locale', t('es', 'en')); d.append('html_type', 'simple');
+    let r;
+    try { r = await fetch(url + '?isAjax=1', { method: 'POST', body: d }); }
+    catch (_) { await fetch(url, { method: 'POST', body: d, mode: 'no-cors' }); return; }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || j.success === false) throw new Error('brevo');
+  };
+  fb.addEventListener('submit', async e => {
+    e.preventDefault();
+    const marcadas = [...fb.querySelectorAll('[data-lista]:checked')], falta = (campo, msg) => { est.textContent = msg; campo.focus(); };
+    if (!marcadas.length) return falta(fb.querySelector('[data-lista]'), t('Marca al menos una opción.', 'Tick at least one option.'));
+    if (guia.checked && !nombre.value.trim()) return falta(nombre, t('Escribe tu nombre.', 'Enter your name.'));
+    if (!fb.email.value.trim() || !fb.email.checkValidity()) return falta(fb.email, t('Escribe un correo válido.', 'Enter a valid email.'));
+    if (!fb.acepto.checked) return falta(fb.acepto, t('Acepta la política de privacidad para continuar.', 'Accept the privacy policy to continue.'));
+    const conGuia = guia.checked;
+    btn.disabled = true; est.textContent = t('Enviando…', 'Sending…');
+    try {
+      await Promise.all(marcadas.map(x => enviar(c[x.dataset.lista], x === guia)));
+      fb.reset(); verNombre();
+      est.textContent = conGuia ? t('¡Listo! Revisa tu correo: te acabamos de enviar la guía.', 'Done! Check your inbox: we have just sent you the guide.') : t('¡Listo! Ya estás en la lista.', 'Done! You are on the list.');
+    } catch (_) { est.textContent = t('No se ha podido enviar. Inténtalo de nuevo o escríbenos por WhatsApp.', 'Something went wrong. Please try again or message us on WhatsApp.'); }
+    btn.disabled = false;
+  });
+});
