@@ -10,7 +10,8 @@ window.AD = {
   brevoFormEn: "https://747c43c1.sibforms.com/serve/MUIFAEqRi9Oj_IDA30ONtFmN0Vlh-uaU8mfbz0Cs3yNk_GhoxT4m7sNOjIm7K-S29AGVm4zc-xkHPa8UVIiN5Rm5wvp2spaQrGwZlDQtMaFAR1eueH8D29RrqV1vpkNcRMUkSU8raLg101j7olNXVJTcTJq_AL0wauDQeQ9yZxbd524FvdOAdw4soyFCSTEvjmtNM5qaWXxkS3vn2A==",
   // Listas de espera (Brevo): cursos (presenciales y online) y planos
   brevoCursos: "https://747c43c1.sibforms.com/serve/MUIFAGQuwf2ac8X5qTTWK7ois_OqSgqsWUYkDL1A1E3YaQYSsTYEKB-k_w7k-SCGuVbIL-iEf-IEPcfGevqH5dhLL2axnDer6PAj7AP01vFLEgZ0oEzVXWc9H97A4Qoug32fKjCY0LNLkUT3kx1dN9STGCY537AfeYM2GYd1_pjJ7f0ou3Xia2JVNsZCmhWkdyjx9X0pt85CElGsIw==",
-  // Kits: pega aquí la URL del formulario de Brevo de la lista de kits. Mientras esté vacía, la casilla de kits no se muestra.
+  // Kits y productos nuevos: pega aquí la URL del formulario de Brevo de cada lista. Mientras esté vacía, su casilla no se muestra.
   brevoKits: "",
+  brevoProductos: "",
   brevoPlanos: "https://747c43c1.sibforms.com/serve/MUIFAMzcOLVpy9tfQFpBICNUfrTi4h1INe6KsJKds1C1ctvBaMElouUT2LuKowWPw3GUXiW4_N-2TEGATMLxpNADRv7HAsj_W1J4loezcvydJIjMppGszRY1_SGcFHu3ems3Kw3fMY23aZli6kM5_zyqFrGkruxaQ-oGwzbLO0ZXVJlz3Xhg5ke9fkFAG34lLWbYd43dw_Fj5a840g=="
 };
