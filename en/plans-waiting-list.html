@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dome plans: coming soon | Ademas Domos</title>
+<meta name="description" content="PDF plans to build your own wooden geodesic dome. Join the waiting list and be the first to know.">
+<meta property="og:type" content="website"><meta property="og:locale" content="en_GB"><meta property="og:title" content="Dome plans: coming soon | Ademas Domos"><meta property="og:description" content="PDF plans to build your own wooden geodesic dome. Join the waiting list and be the first to know."><meta property="og:url" content="https://ademas.es/en/plans-waiting-list"><meta property="og:image" content="https://ademas.es/img/planos-domo-geodesico-pdf-2.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg">
+<link rel="stylesheet" href="../css/estilos.css">
+<style>
+  .pronto{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--arena)}
+  .pronto-card{background:#fff;border-radius:14px;padding:2rem 1.5rem;max-width:520px;width:100%;text-align:center;box-shadow:0 10px 30px #17291f22}
+  .pronto-foto{display:block;width:100%;height:auto;border-radius:10px;margin-bottom:1rem}
+  .pronto-etiqueta{display:inline-block;background:var(--ambar);color:var(--bosque);font-weight:700;border-radius:99px;padding:.2rem .8rem;font-size:.85rem;margin-bottom:.75rem}
+  .pronto-card h1{font-size:clamp(1.6rem,5vw,2.2rem);margin-bottom:.75rem}
+  .pronto-card p{margin-bottom:1rem}
+  .pronto-card form{grid-template-columns:1fr;max-width:none;text-align:left}
+  .pronto-card form .btn{width:100%;max-width:none}
+  #estado{font-weight:650;margin:0}
+  .pronto-card .btn{display:block;margin:.6rem auto 0;max-width:320px}
+</style>
+</head>
+<body>
+<main class="pronto">
+<div class="pronto-card">
+<img class="pronto-foto" src="../img/planos-domo-geodesico-pdf-2.jpg" alt="Example of the PDF plans: cover with a dome drawing, cutting list and assembly instructions" width="1600" height="1200">
+<span class="pronto-etiqueta">Coming soon</span>
+<h1 id="titulo">Dome plans</h1>
+<p>PDF plans to build your own wooden geodesic dome. Leave your email and you will be the first to know when they are ready.</p>
+<form id="form-lista">
+<label>Email<input name="email" type="email" autocomplete="email" required></label>
+<label class="check"><input type="checkbox" required><span>I have read the <a href="privacy.html">privacy policy</a> and want Ademas Domos to email me about the plans.</span></label>
+<button class="btn" type="submit">Join the waiting list</button>
+<p id="estado" role="status"></p>
+</form>
+<a class="btn claro" href="./">Back to the website</a>
+</div>
+</main>
+<script>try{var m=new URLSearchParams(location.search).get('m');if(/^[5-8]$/.test(m))document.getElementById('titulo').textContent=m+'\u00a0m dome plans';}catch(e){}</script>
+<script src="../js/config.js"></script>
+<script>
+document.getElementById('form-lista').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  var f = e.target, est = document.getElementById('estado'), btn = f.querySelector('button'), url = (window.AD || {}).brevoPlanos;
+  if (!url) { est.textContent = 'Sign-up is not active yet.'; return; }
+  var d = new FormData();
+  d.append('EMAIL', f.elements.email.value.trim()); d.append('email_address_check', ''); d.append('locale', 'en'); d.append('html_type', 'simple');
+  btn.disabled = true; est.textContent = 'Sending…';
+  try {
+    var ok;
+    try {
+      var r = await fetch(url + '?isAjax=1', { method: 'POST', body: d }), j = await r.json().catch(function () { return {}; });
+      ok = r.ok && j.success !== false;
+    } catch (_) { await fetch(url, { method: 'POST', body: d, mode: 'no-cors' }); ok = true; }
+    if (!ok) throw new Error('brevo');
+    f.reset(); est.textContent = 'Done! You are on the list. You will be the first to know.';
+  } catch (err) { est.textContent = 'Something went wrong. Please try again or message us on WhatsApp.'; }
+  btn.disabled = false;
+});
+</script>
+<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "e4246bfbdf1444cf8b6fd18b1604be2a"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
